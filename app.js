@@ -21,6 +21,8 @@
   document.addEventListener('pointerdown',event=>{
     if(!modeToggle.parentElement.contains(event.target))setModeMenu(false);
   });
+  const shoreActions=$('shore-actions');
+  const shoreButtons=[...shoreActions.querySelectorAll('[data-shore-mode]')];
   const modeKeys={Digit1:'bike',Digit2:'boar',Digit3:'free',Digit4:'overview',Digit5:'boat',Digit6:'swim'};
   const scenes={
     rainforest:{title:'雨林河谷',description:'化身野猪骑手，沿河岸小径探索热带雨林。',light:'晴间晨光',terrain:window.Trail},
@@ -30,7 +32,7 @@
   let teleportArmed=false;
   let sceneChoice='rainforest',touchChoice=nativeAndroid?'joystick':'buttons',vehicleChoice='classic';
   const currentTerrain=()=>scenes[sceneChoice].terrain;
-  let noticeTimer, mode='bike', maximum=300, cruiseSpeed=36, demoSpeed=0;
+  let noticeTimer, mode='bike', maximum=300, boatMaximum=80, cruiseSpeed=36, demoSpeed=0;
   const sensitivity={steering:1,camera:1};
   const effectSettings={motorEnabled:true,boarEnabled:true};
   try{
@@ -44,6 +46,8 @@
     const demo=Number(localStorage.getItem('wildtrail-demo-speed'));
     if(Number.isFinite(cruise)&&cruise>=1)cruiseSpeed=cruise;
     if(Number.isFinite(demo)&&demo>=1)demoSpeed=demo;
+    const waterLimit=Number(localStorage.getItem('wildtrail-boat-max-speed'));
+    if(Number.isFinite(waterLimit)&&waterLimit>=1)boatMaximum=waterLimit;
     const stored=Number(localStorage.getItem('wildtrail-max-speed'));
     if(Number.isFinite(stored)&&stored>=1)maximum=stored;
     for(const channel of Object.keys(sensitivity)){
@@ -84,6 +88,8 @@
   }
   function onFrame(next) {
     stats=next;
+    if(next.mode&&next.mode!==mode)syncMode(next.mode);
+    updateShoreActions(next.shore);
     if(!demoActive)rideEffects?.update(next);
     const free=mode==='free';
     $('speed').textContent=Math.round(free ? Math.max(0,stats.altitude||0) : stats.speed);
@@ -248,7 +254,7 @@
   function loadScript(src){
     if(loadedScripts.has(src))return loadedScripts.get(src);
     const task=new Promise((resolve,reject)=>{
-      const tag=document.createElement('script');tag.src=src.startsWith('assets/')?src:src+'?v=250';
+      const tag=document.createElement('script');tag.src=src.startsWith('assets/')?src:src+'?v=251';
       tag.onload=resolve;tag.onerror=()=>{loadedScripts.delete(src);tag.remove();reject(new Error('场景文件加载失败，请检查网络后重试。'));};
       document.head.append(tag);
     });
@@ -281,7 +287,7 @@
   }
   function finishTeleport(result){
     if(!result){notice('这个位置无法落地，请选择道路或空地。');return;}
-    if(mode!==result.mode)applyMode(result.mode);
+    if(mode!==result.mode)syncMode(result.mode);
     else armTeleport(false);
     if(dialog.open)dialog.close();
     notice(result.adjusted?'已传送到附近可通行的位置。':'已传送。');
@@ -298,16 +304,35 @@
     $('teleport').blur();
   };
 
+  function updateShoreActions(shore){
+    const wet=mode==='boat'||mode==='swim';
+    shoreActions.hidden=!shore;
+    if(shoreActions.hidden)return;
+    for(const button of shoreButtons){
+      const next=button.dataset.shoreMode;
+      const toWater=next==='boat'||next==='swim';
+      button.hidden=toWater?!shore.canLaunch:!shore.canLand||(!wet&&!shore.canLaunch&&next===mode);
+      button.setAttribute('aria-pressed',String(next===mode));
+    }
+  }
+
   function applyMode(nextMode) {
+    const previousMode=mode;
     clearTouchInput();
-    const wet=nextMode==='boat'||nextMode==='swim';
-    const land=nextMode==='bike'||nextMode==='boar';
-    const actor=land||wet;
     if(engine&&engine.setMode(nextMode)===false){
-      notice(wet?'请靠近河岸或海滨后下水。':'请靠近岸边后上岸。');
+      notice(nextMode==='boat'||nextMode==='swim'?'请靠近水边后下水。':'请靠近岸边后上岸。');
       return;
     }
-    const selectSameMode=mode===nextMode;
+    syncMode(nextMode);
+    if(engine){
+      if(previousMode===mode&&mode==='free')engine.resetView();
+      if(mode!=='free'&&mode!=='overview')engine.setCamera(cam);
+    }
+  }
+
+  function syncMode(nextMode){
+    const land=nextMode==='bike'||nextMode==='boar';
+    const actor=land||nextMode==='boat'||nextMode==='swim';
     mode=nextMode;
     $('mode-current').textContent=modes[mode];
     setModeMenu(false);
@@ -316,8 +341,9 @@
     document.body.dataset.explore=mode;
     $('mode-label').textContent=mode==='bike'?(window.VehicleOptions?.[vehicleChoice]?.label||modes.bike):modes[mode];
     $('speed-row').hidden=mode==='overview';
-    $('speed-limit').hidden=mode!=='bike';
-    $('auto-forward').hidden=!land;
+    $('speed-limit').hidden=mode!=='bike'&&mode!=='boat';
+    $('max-display').textContent=mode==='boat'?boatMaximum:maximum;
+    $('auto-forward').hidden=!land&&mode!=='boat';
     $('cam-label').textContent=actor?cameraNames[cam]:mode==='overview'?'全图复位':'视角复位';
     $('camera').setAttribute('aria-label',actor?'切换跟随镜头':$('cam-label').textContent);
     for(const button of modeButtons)button.setAttribute('aria-pressed',String(button.dataset.modeSelect===mode));
@@ -336,10 +362,6 @@
     }
     $('touch-forward').setAttribute('href',mode==='bike'?'#gas':'#up');
     $('touch-back').setAttribute('href',mode==='bike'?'#brake':'#down');
-    if(engine){
-      if(selectSameMode&&mode==='free')engine.resetView();
-      if(actor)engine.setCamera(cam);
-    }
     audioMode();
   }
   for(const button of modeButtons)button.onclick=()=>{
@@ -347,13 +369,20 @@
     applyMode(button.dataset.modeSelect);
     button.blur();
   };
-  function selectMaximum(value) {
+  for(const button of shoreButtons)button.onclick=()=>{
+    if(!playing||dialog.open||demoActive||button.dataset.shoreMode===mode)return;
+    applyMode(button.dataset.shoreMode);
+    button.blur();
+  };
+  function selectMaximum(value, actor='bike') {
     const parsed=Number(value);
     if(!Number.isFinite(parsed)||parsed<1)return false;
-    maximum=parsed;
-    engine?.setMaxSpeed(maximum);
-    $('max-display').textContent=maximum;
-    try{localStorage.setItem('wildtrail-max-speed',String(maximum));}catch{}
+    const boat=actor==='boat';
+    if(boat)boatMaximum=parsed;
+    else maximum=parsed;
+    engine?.setMaxSpeed(parsed, actor);
+    if(mode===actor)$('max-display').textContent=parsed;
+    try{localStorage.setItem(boat?'wildtrail-boat-max-speed':'wildtrail-max-speed',String(parsed));}catch{}
     return true;
   }
   function resumeRide(){
@@ -440,7 +469,7 @@
         onGraphicsStatus:ready=>notice(ready?'图形已恢复，探索进度已保留。':'图形设备正在恢复…'),
         onError:err=>{if(playing)sceneError(err);}
       });
-      cam=0;selectMaximum(maximum);applyMode('bike');engine.reset();
+      cam=0;selectMaximum(maximum);selectMaximum(boatMaximum,'boat');applyMode('bike');engine.reset();
       document.body.dataset.mode='ride';playing=true;resumeRide();loading=false;$('loading').hidden=true;
       updateImageryCredit();
       if(showDemo)beginDemo(true);
@@ -605,7 +634,7 @@
       if(currentTerrain().realCity&&currentTerrain().ready)addCityGuide(body,currentTerrain());
     }else if(kind==='help'){
       body.innerHTML='<div class="control-row"><span>切换探索方式</span><span><kbd>1</kbd> <kbd>2</kbd> <kbd>3</kbd> <kbd>4</kbd></span></div><div class="control-row"><span>移动 / 转向</span><span><kbd>W</kbd> <kbd>A</kbd> <kbd>S</kbd> <kbd>D</kbd> 或方向键</span></div><div class="control-row"><span>载具刹车 · 野猪奔跑</span><span><kbd>Space</kbd> / <kbd>Shift</kbd></span></div><div class="control-row"><span>飞行下降 / 上升</span><span><kbd>Q</kbd> / <kbd>E</kbd></span></div><div class="control-row"><span>镜头 · 地图 · 暂停</span><span><kbd>C</kbd> <kbd>M</kbd> <kbd>Esc</kbd></span></div><p class="trail-help">拖动画面可环视。上帝视角下拖动平移、滚轮或双指捏合缩放。开启「传送」后点选地面，也可在大地图上选落点。触屏在暂停设置里切换摇杆或按键。摇杆上下控制移动，左右控制转向，闪电键用于野猪奔跑。</p>';
-      body.insertAdjacentHTML('beforeend','<p class="trail-help">靠近岸边可切换摩托艇（5）或游泳（6），选步行或骑行可上岸。骑行或步行时，点击「自动前进」或按 R 开关。可在暂停菜单设置巡航时速，途中也可手动加速。刹车、后退、碰撞或暂停会关闭自动前进。</p><details class="trail-help"><summary>地图与实拍素材来源</summary><p>台北和香港地图使用 OpenStreetMap 建筑和道路及 Mapzen 高程。香港底图使用地政总署航空照片；台北古亭河滨一带内置 OpenAerialMap 无人机航照。网页版可按需显示国土测绘中心正射影像，离线台北其他区域使用 Copernicus Sentinel 卫星影像。缺少建筑高度时，按地图楼层或建筑类型估算。各城市大地图内可查看当地实拍照片及作者。</p><p>Contains modified Copernicus Sentinel data [2025]</p><a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">© OpenStreetMap contributors</a> · <a href="https://portal.csdi.gov.hk/csdi-webpage/apidoc/ImageryMapAPI" target="_blank" rel="noopener noreferrer">香港航照</a> · <a href="https://api.openaerialmap.org/meta/5a2d5286bac48e5b1c652151" target="_blank" rel="noopener noreferrer">台北古亭航照</a> · <a href="https://maps.nlsc.gov.tw/S09SOA/homePage.action" target="_blank" rel="noopener noreferrer">台北在线正射影像</a></details>');
+      body.insertAdjacentHTML('beforeend','<p class="trail-help">靠近岸边时会显示骑行、步行、摩托艇和游泳按钮。骑车入水自动切换摩托艇，步行入水自动游泳，上岸时恢复陆地模式。骑行或步行时，点击「自动前进」或按 R 开关。可在暂停菜单设置巡航时速，途中也可手动加速。刹车、后退、碰撞或暂停会关闭自动前进。</p><details class="trail-help"><summary>地图与实拍素材来源</summary><p>台北和香港地图使用 OpenStreetMap 建筑和道路及 Mapzen 高程。香港底图使用地政总署航空照片；台北古亭河滨一带内置 OpenAerialMap 无人机航照。网页版可按需显示国土测绘中心正射影像，离线台北其他区域使用 Copernicus Sentinel 卫星影像。缺少建筑高度时，按地图楼层或建筑类型估算。各城市大地图内可查看当地实拍照片及作者。</p><p>Contains modified Copernicus Sentinel data [2025]</p><a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">© OpenStreetMap contributors</a> · <a href="https://portal.csdi.gov.hk/csdi-webpage/apidoc/ImageryMapAPI" target="_blank" rel="noopener noreferrer">香港航照</a> · <a href="https://api.openaerialmap.org/meta/5a2d5286bac48e5b1c652151" target="_blank" rel="noopener noreferrer">台北古亭航照</a> · <a href="https://maps.nlsc.gov.tw/S09SOA/homePage.action" target="_blank" rel="noopener noreferrer">台北在线正射影像</a></details>');
     }else if(kind==='pause'){
       body.innerHTML='<div class="menu-list"><button class="primary" id="resume">继续探索</button><button class="menu-btn" id="demo-menu">观看当前地图航拍</button><button class="menu-btn" id="guide-menu">操作指南</button><button class="menu-btn" id="vehicle-menu">切换载具</button><button class="menu-btn" id="speed-menu">调整载具极速</button><button class="menu-btn" id="reset-game">回到出发点</button><button class="menu-btn" id="home">返回主界面</button></div><div class="settings-line"><span>画面清晰度</span><div class="choices"><button data-quality="low">流畅</button><button data-quality="high">高清</button></div></div>';
       body.insertAdjacentHTML('beforeend','<div class="settings-line"><span>触屏操控</span><div class="choices"><button data-touch-choice="joystick">摇杆</button><button data-touch-choice="buttons">按键</button></div></div><div class="settings-line"><span>地图场景</span><div class="choices"><button data-map-choice="rainforest">雨林</button><button data-map-choice="city">台北市中心</button><button data-map-choice="hongkong">香港维港</button></div></div>');
@@ -656,13 +685,14 @@
     }else if(kind==='speed'){
       body.innerHTML='<div class="limit-box"><label for="limit-number">最高时速（km/h）</label><input id="limit-number" type="number" inputmode="decimal" min="1" step="any" required><p class="trail-help">可直接输入高于 300 的时速。滑杆用于快速调节 1 至 300 km/h。</p><input class="range" id="limit-range" type="range" min="1" max="300" step="1" aria-label="快速调节时速"><div class="limit-scale"><span>1 km/h</span><span>300 km/h</span></div></div><button class="primary" id="limit-apply">完成</button>';
       const slider=$('limit-range'), number=$('limit-number');
-      number.value=String(maximum);
+      const actor=mode==='boat'?'boat':'bike';
+      number.value=String(actor==='boat'?boatMaximum:maximum);
       slider.value=number.value;
-      slider.oninput=()=>{selectMaximum(slider.value);number.value=slider.value;};
+      slider.oninput=()=>{selectMaximum(slider.value,actor);number.value=slider.value;};
       number.oninput=()=>{number.setCustomValidity('');slider.value=number.value;};
       const apply=()=>{
         if(!number.reportValidity())return;
-        if(selectMaximum(number.value))dialog.close();
+        if(selectMaximum(number.value,actor))dialog.close();
         else{number.setCustomValidity('请输入有效的时速。');number.reportValidity();}
       };
       $('limit-apply').onclick=apply;

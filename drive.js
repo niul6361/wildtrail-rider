@@ -1,6 +1,6 @@
 /* Rainforest exploration controller. Positions and distances are metres.
  * Modes are bike, boar, free flight ('free') and bird's-eye orbit ('overview').
- * setMaxSpeed(km/h) changes the motorcycle speed anywhere on land.
+ * setMaxSpeed(km/h, actor) sets the land or watercraft speed limit.
  * setCamera(0..2) selects chase, side or first-person for the active animal.
  * setSensitivity({steering, camera}) changes input response from 0.5× to 2×.
  * Controls are forward/back/left/right/brake/strafeLeft/strafeRight/rise/lower/sprint.
@@ -59,6 +59,8 @@
     const fleet=new Map();
     let boar, watercraft;
     let activeActor = 'bike';
+    let lastLandActor = 'bike';
+    let boatMaxKmh = 80;
     let explorationMode = 'bike';
     let maxKmh = Number(options.maxSpeed);
     if (!Number.isFinite(maxKmh) || maxKmh < 1) maxKmh = 300;
@@ -102,7 +104,7 @@
     let demo, demoRider;
 
     function setAutoForward(enabled) {
-      const next = Boolean(enabled && running && isGroundMode() && !aquatic(explorationMode) && !demo);
+      const next = Boolean(enabled && running && isGroundMode() && explorationMode!=='swim' && !demo);
       if (autoForward !== next) {
         autoForward = next;
         options.onAutoForward?.(next);
@@ -162,8 +164,28 @@
         if(trail.buildingAt?.(x,z)||Math.abs(x)>trail.halfSize-3||Math.abs(z)>trail.halfSize-3)return null;
         return trail.waterAt?.(x,z)?.y ?? null;
       }
-      return Math.abs(x-trail.riverX(z))<trail.riverWidth(z)*.5-1.3 ? .028 : null;
+      return Math.abs(x-trail.riverX(z))<trail.riverWidth(z)*.5 ? .028 : null;
     }
+    function entersWater(x,z){
+      const water=waterHeight(x,z);
+      if(water===null)return false;
+      if(trail.city)return !trail.isBridgeDeck(x,z);
+      return !trail.bridgeAt(x,z,-.38);
+    }
+
+    function shoreOptions(){
+      if(!isGroundMode())return null;
+      const wet=aquatic(activeActor);
+      return {
+        canLaunch:wet||Boolean(findLanding(posX,posZ,10,entersWater)),
+        canLand:!wet||Boolean(findLanding(posX,posZ,10,dryShore))
+      };
+    }
+
+    function dryShore(x,z){
+      return waterHeight(x,z)===null&&canDrive(x,z);
+    }
+
     function actorHeight(){
       return aquatic(activeActor) ? waterHeight(posX,posZ) ?? 0 : trail.surface(posX,posZ);
     }
@@ -191,7 +213,7 @@
         altitude = camera.position.y - Math.max(0, trail.ground(x, z));
       }
       options.onFrame({x, z, heading: angle, speed: Math.abs(velocity) * 3.6, distance: metres,
-        reversing: isGroundMode() && velocity < -0.05, mode: explorationMode, altitude, maxSpeed: maxKmh, vehicle, throttle:autoForward?0.38:Math.max(0,axis('back','forward',stickY))});
+        reversing: isGroundMode() && velocity < -0.05, mode: explorationMode, altitude, maxSpeed: maxKmh, vehicle, shore:shoreOptions(), throttle:autoForward?0.38:Math.max(0,axis('back','forward',stickY))});
     }
 
     function structureTop(x,z) {
@@ -223,10 +245,13 @@
       if (camera && rider) { updateCamera(0); snapshot(); }
     }
 
-    function setMaxSpeed(kmh) {
+    function setMaxSpeed(kmh, actor='bike') {
       const value = Number(kmh);
-      if (Number.isFinite(value) && value >= 1) maxKmh = value;
-      return maxKmh;
+      if (Number.isFinite(value) && value >= 1) {
+        if(actor==='boat')boatMaxKmh=value;
+        else maxKmh=value;
+      }
+      return actor==='boat'?boatMaxKmh:maxKmh;
     }
 
     function setVehicle(name) {
@@ -262,36 +287,26 @@
       if (!['bike','boar','boat','swim','free','overview'].includes(next))return false;
       const fromFlight=localMode==='free';
       const isWater=aquatic(next);
+      if(next===explorationMode){
+        if(next==='overview')resetView();
+        return true;
+      }
       let landing;
       if(isWater||((next==='bike'||next==='boar')&&(fromFlight||aquatic(activeActor)))){
         landing=findLanding(fromFlight?flight.position.x:posX,fromFlight?flight.position.z:posZ,
-          fromFlight?180:40,isWater?((x,z)=>waterHeight(x,z)!==null):canDrive);
+          fromFlight?180:10,isWater?(aquatic(activeActor)?((x,z)=>waterHeight(x,z)!==null):entersWater):aquatic(activeActor)?dryShore:canDrive);
         if(!landing)return false;
       }
       setAutoForward(false);
-      if (next === explorationMode) {
-        if (next === 'overview') resetView();
-        return true;
-      }
       clearControls();
       speed = steer = pitch = bank = inputAfterBrake = 0;
       flight.velocity.set(0, 0, 0);
       explorationMode = next;
       if (isGroundMode()) {
-        if ((next === 'boar'||next==='swim') && !boar) {
-          boar = window.makeBoar();
-          scene.add(boar.group);
-        }
-        if(next==='boat'&&!watercraft){
-          watercraft=window.makeWatercraft();
-          scene.add(watercraft.group,watercraft.foam);
-        }
         if(landing){posX=landing.x;posZ=landing.z;}
         if(fromFlight)heading=flight.yaw;
-        activeActor=next;
-        posY=actorHeight();
-        setActorVisibility();
-        shadow.scale.set(activeActor === 'boar' ? 0.74 : 1, activeActor === 'boar' ? 0.63 : 1, 1);
+        if(isWater)lastLandActor=next==='swim'?'boar':'bike';
+        showActor(next);
         chaseHeading = heading;
         orbitPitch = orbitYaw = 0;
         zoom = 1;
@@ -396,8 +411,7 @@
       if (!trail.endless&&(Math.abs(x)>limit||Math.abs(z)>limit))return false;
       if (trail.city) return !trail.blocked(x,z);
       if (trail.bridgeAt(x, z, -0.38)) return true;
-      if (Math.abs(x - trail.riverX(z)) < trail.riverWidth(z) * 0.5 + 0.9) return false;
-      if (trail.ground(x, z) < 0.18) return false;
+      if (waterHeight(x,z)!==null) return false;
       for (const hut of trail.huts || []) {
         const scale = hut.scale || 1;
         const dx = x - hut.x, dz = z - hut.z;
@@ -407,30 +421,49 @@
       return true;
     }
 
-    function moveOnLand(dx, dz, allowSlide) {
+    function moveActor(dx, dz, allowSlide) {
       const length = Math.hypot(dx, dz);
       if (!length) return;
-      // Sweep the entire travelled segment. Even a delayed frame at high speed
-      // cannot skip a bank, a building or the edge of the playable square.
-      const steps = Math.max(1, Math.ceil(length / 0.42));
+      const steps = Math.max(1, Math.ceil(length / .42));
       const sx = dx / steps, sz = dz / steps;
       for (let i = 0; i < steps; i++) {
-        if (canDrive(posX + sx, posZ + sz)) {
-          posX += sx;
-          posZ += sz;
-          distance += length / steps;
-        } else if (allowSlide && sx && canDrive(posX + sx, posZ)) {
-          posX += sx;
-          distance += Math.abs(sx);
-        } else if (allowSlide && sz && canDrive(posX, posZ + sz)) {
-          posZ += sz;
-          distance += Math.abs(sz);
+        const moved = tryStep(sx,sz) ? Math.hypot(sx,sz) :
+          allowSlide && sx && tryStep(sx,0) ? Math.abs(sx) :
+          allowSlide && sz && tryStep(0,sz) ? Math.abs(sz) : 0;
+        if (moved) {
+          distance += moved;
+          if (changedMedium) break;
         } else {
           speed = inputAfterBrake = 0;
           setAutoForward(false);
           break;
         }
       }
+    }
+
+    function tryStep(dx,dz){
+      const x=posX+dx,z=posZ+dz;
+      const wet=aquatic(activeActor);
+      const nextWet=wet?waterHeight(x,z)!==null:entersWater(x,z);
+      if(!nextWet&&!canDrive(x,z))return false;
+      posX=x;posZ=z;
+      if(wet!==nextWet){
+        const next=nextWet?(activeActor==='bike'?'boat':'swim'):lastLandActor;
+        changeMedium(next);
+      }
+      return true;
+    }
+
+    let changedMedium=false;
+    function changeMedium(next){
+      changedMedium=true;
+      explorationMode=localMode=next;
+      camera.userData.explorationMode=next;
+      const entrySpeed={bike:Math.min(8,maxKmh/3.6),boat:Math.min(8,boatMaxKmh/3.6),boar:3.25,swim:2.65}[next];
+      speed=clamp(speed,-entrySpeed,entrySpeed);
+      pitch=bank=0;
+      if(next==='swim')setAutoForward(false);
+      showActor(next);
     }
 
     function simulateGround(dt) {
@@ -488,7 +521,9 @@
       }
       heading += yawRate * dt;
       const fx = Math.sin(heading), fz = -Math.cos(heading);
-      moveOnLand(fx * speed * dt, fz * speed * dt, walking);
+      changedMedium=false;
+      moveActor(fx * speed * dt, fz * speed * dt, walking);
+      if(changedMedium)return;
       posY = trail.surface(posX, posZ);
       const lean = walking ? 0 : -clamp(Math.atan(yawRate * speed / 12) * 0.59, -0.49, 0.49);
       const halfLength = walking ? 0.48 : 0.85;
@@ -600,15 +635,18 @@
         updateCamera(0);snapshot();
         return {x,z,mode:next,adjusted:false};
       }
-      const landing=findLanding(x,z,48,aquatic(next)?((wx,wz)=>waterHeight(wx,wz)!==null):canDrive);
+      const landing=findLanding(x,z,48,(lx,lz)=>canDrive(lx,lz)||entersWater(lx,lz));
       if(!landing)return null;
       setMode(next);
       clearControls();
-      posX=landing.x;posZ=landing.z;posY=actorHeight();
+      posX=landing.x;posZ=landing.z;
+      const wet=entersWater(posX,posZ);
+      if(wet!==aquatic(activeActor))changeMedium(wet?(activeActor==='bike'?'boat':'swim'):lastLandActor);
+      posY=actorHeight();
       speed=steer=pitch=bank=inputAfterBrake=0;
       lastShadows=-10;cameraSnaps=true;
       placeRider(0);updateCamera(0);snapshot();
-      return {...landing,mode:next,adjusted:landing.x!==x||landing.z!==z};
+      return {...landing,mode:explorationMode,adjusted:landing.x!==x||landing.z!==z};
     }
 
     function teleportAtScreen(clientX,clientY){
@@ -641,6 +679,22 @@
       if (zoomAxis) zoomOverview(Math.exp(zoomAxis * dt * cameraSensitivity));
     }
 
+    function showActor(next){
+      if((next==='boar'||next==='swim')&&!boar){
+        boar=window.makeBoar();
+        scene.add(boar.group);
+      }
+      if(next==='boat'&&!watercraft){
+        watercraft=window.makeWatercraft();
+        scene.add(watercraft.group,watercraft.foam);
+      }
+      if(!aquatic(next))lastLandActor=next;
+      activeActor=next;
+      posY=actorHeight();
+      setActorVisibility();
+      shadow.scale.set(next==='boar'?.74:1,next==='boar'?.63:1,1);
+    }
+
     function setActorVisibility(){
       rider.group.visible=activeActor==='bike';
       if(boar)boar.group.visible=activeActor==='boar'||activeActor==='swim';
@@ -652,17 +706,25 @@
     }
     function simulateWater(dt){
       const usingBoat=activeActor==='boat';
-      const motion=axis('back','forward',stickY);
-      const target=pressed('brake')?0:motion*(motion<0?(usingBoat?4:1.1):(usingBoat?22:2.65));
-      speed=approach(speed,target,dt*(usingBoat?7:5));
+      const manual=axis('back','forward',stickY);
+      const braking=pressed('brake')||(pressed('forward')&&pressed('back'));
+      if(braking||manual<0)setAutoForward(false);
+      const cruising=usingBoat&&autoForward&&manual===0;
+      const motion=cruising?1:manual;
+      const cap=usingBoat?boatMaxKmh/3.6:2.65;
+      const forwardSpeed=cruising?Math.min(cap,cruiseSpeed/3.6):cap;
+      const reverseSpeed=Math.min(cap,usingBoat?4:1.1);
+      const target=braking?0:motion*(motion<0?reverseSpeed:forwardSpeed);
+      dt=Math.min(dt,42/Math.max(1,Math.abs(speed)));
+      speed=approach(speed,target,dt*(usingBoat?(braking?14:7+Math.sqrt(Math.max(0,speed-22))):5));
       const turn=clamp(axis('left','right',stickX)*steeringSensitivity,-1.5,1.5);
       steer+=(turn-steer)*damp(7,dt);
       heading+=steer*(usingBoat?.66+Math.min(1,Math.abs(speed)*.08):2.3)*dt;
       const dx=Math.sin(heading)*speed*dt,dz=-Math.cos(heading)*speed*dt;
-      const next=waterHeight(posX+dx,posZ+dz);
-      if(next===null){speed=0;return;}
-      posX+=dx;posZ+=dz;posY=next;
-      distance+=Math.hypot(dx,dz);
+      changedMedium=false;
+      moveActor(dx,dz,true);
+      if(changedMedium)return;
+      posY=actorHeight();
       pitch=.032*Math.sin(time*4);
       bank=-steer*(usingBoat?.14:.055);
     }
@@ -1131,8 +1193,10 @@
           updateDemo(dt);
         }else{
           if (isGroundMode()) {
-            const simulate=aquatic(explorationMode)?simulateWater:simulateGround;
-            for (let i=0;i<steps;i++)simulate(dt/steps);
+            for(let i=0;i<steps;i++){
+              const simulate=aquatic(explorationMode)?simulateWater:simulateGround;
+              simulate(dt/steps);
+            }
           } else if (explorationMode === 'free') {
             simulateFlight(dt);
           } else {

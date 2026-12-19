@@ -8,11 +8,11 @@
 <meta name="apple-mobile-web-app-title" content="野境骑行">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="assets/trail-icon-192.png">
-<title>野境骑行 2.5 · Wildtrail</title>
+<title>野境骑行 2.5.1 · Wildtrail</title>
 <link rel="preload" as="image" href="assets/forest-trail.webp" fetchpriority="high">
 <link rel="preload" as="font" href="assets/display.ttf" type="font/ttf" crossorigin>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect rx='14' width='64' height='64' fill='%23cbf344'/%3E%3Cpath d='M5 44L24 15l11 17 6-10 16 22H42L25 23 13 44zm17 0 8-12 8 12z' fill='%23151e11'/%3E%3C/svg%3E">
-<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="style.css?v=251">
 </head>
 <body data-mode="home">
 <svg aria-hidden="true" style="position:absolute;width:0;height:0;overflow:hidden" xmlns="http://www.w3.org/2000/svg"><defs>
@@ -68,13 +68,16 @@
   <button id="mode-toggle" class="mode-toggle" aria-expanded="false" aria-controls="mode-options" aria-label="切换探索方式"><span id="mode-current">载具骑行</span><svg aria-hidden="true"><use href="#down"/></svg></button>
   <div class="mode-options" id="mode-options">
   <button data-mode-select="bike" aria-pressed="true" title="载具骑行 (1)"><svg><use href="#bike"/></svg><span>载具骑行</span></button>
-  <button data-mode-select="boar" aria-pressed="false" title="野猪步行 (2)"><svg><use href="#paw"/></svg><span>野猪步行</span></button>
   <button data-mode-select="free" aria-pressed="false" title="自由飞行 (3)"><svg><use href="#flight"/></svg><span>自由飞行</span></button>
   <button data-mode-select="overview" aria-pressed="false" title="上帝视角 (4)"><svg><use href="#layers"/></svg><span>上帝视角</span></button>
-  <button data-mode-select="boat" aria-pressed="false" title="摩托艇 (5)"><span>摩托艇</span></button>
-  <button data-mode-select="swim" aria-pressed="false" title="游泳 (6)"><span>游泳</span></button>
   </div>
 </nav>
+<div id="shore-actions" class="shore-actions ride-only" aria-label="水陆切换" hidden>
+  <button class="tool" data-shore-mode="bike">骑行</button>
+  <button class="tool" data-shore-mode="boar">步行</button>
+  <button class="tool" data-shore-mode="boat">摩托艇</button>
+  <button class="tool" data-shore-mode="swim">游泳</button>
+</div>
 <div class="ride-status ride-only"><span class="ride-eyebrow"><i></i><span id="mode-label">摩托骑行</span></span><div class="speed" id="speed-row"><strong id="speed">0</strong><small id="speed-unit">KM/H</small></div><span class="odometer" id="distance">0.00 KM</span><button id="speed-limit" class="tool" aria-label="调整载具最高时速"><svg><use href="#fast"/></svg><span>极速 <b id="max-display">300</b> km/h</span></button></div>
 <div class="ride-camera ride-only"><button class="tool" id="camera"><svg><use href="#icon-camera"/></svg><span id="cam-label">跟随视角</span></button><button class="tool" id="auto-forward" aria-pressed="false" title="自动前进 (R)"><svg><use href="#gas"/></svg><span>自动前进</span></button><button class="tool" id="teleport" aria-pressed="false" title="点选传送 (T)" hidden><svg><use href="#pin"/></svg><span>传送</span></button></div>
 <button id="map-btn" class="mini-map" title="查看区域地图" aria-label="打开区域地图"><span class="map-top"><span><svg><use href="#map"/></svg>区域地图</span><svg class="map-expand"><use href="#enlarge"/></svg></span><canvas id="mini" aria-hidden="true"></canvas><span class="map-caption"><b></b><span id="location">河谷营地</span><span class="map-code">MINIMAP</span></span></button>
@@ -107,5 +110,5 @@
 <dialog id="dialog"><div class="modal-content"><div class="modal-heading"><div><span id="modal-en"></span><h2 id="modal-title"></h2></div><button id="close" class="tool square" aria-label="关闭"><svg><use href="#icon-close"/></svg></button></div><div id="modal-body"></div></div></dialog>
 <div class="notice" id="notice" role="status" aria-live="polite"></div>
 </div>
-<script src="trail.js"></script><script src="assets/aerial/catalog.js" defer></script><script src="aerial.js?v=250" defer></script><script src="city.js?v=250" defer></script><script src="map.js" defer></script><script src="demo.js" defer></script><script src="effects.js" defer></script><script src="app.js?v=250" defer></script>
+<script src="trail.js"></script><script src="assets/aerial/catalog.js" defer></script><script src="aerial.js?v=251" defer></script><script src="city.js?v=251" defer></script><script src="map.js" defer></script><script src="demo.js" defer></script><script src="effects.js" defer></script><script src="app.js?v=251" defer></script>
 </body></html>

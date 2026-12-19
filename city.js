@@ -275,6 +275,7 @@
         }
         return y;
       },
+      isBridgeDeck(x,z){return Boolean(deck(x,z));},
       waterAt(x,z){return findPolygon(wIndex,x,z);},
       parkAt(x,z){return findPolygon(pIndex,x,z);},
       buildingAt(x,z){return findPolygon(bIndex,x,z);},
