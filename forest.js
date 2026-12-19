@@ -431,7 +431,7 @@
   window.makeForest = function(scene,quality,trail=window.Trail) {
     const low=quality==='low';
     const atlas=makeAtlas(low);
-    const mat=new THREE.MeshLambertMaterial({map:atlas,side:THREE.DoubleSide,alphaTest:.43,color:0xf3f6e9});
+    const mat=new THREE.MeshLambertMaterial({map:atlas,side:THREE.DoubleSide,alphaTest:.43,color:0xb4ccaf});
     const distantMaterial=new THREE.MeshBasicMaterial({map:atlas,side:THREE.DoubleSide,alphaTest:.38,color:0xc4ccbd});
     const clock={value:0};
     mat.onBeforeCompile=shader=>{
@@ -467,7 +467,51 @@
       tint.setRGB(tone*.97,tone,tone*.94+.035);
       b.setColorAt(b.count,tint); b.count++;
     }
-    const spacing=14.5, cache=new Map(), sectorSize=16, huts=trail.huts || [];
+    // GLTF positions, normals and UVs packed once at build time. No external loader.
+    const detailMaterials=[], detailTextures=[];
+    const detail=Object.entries(window.trailMeshes).map(([name,[n,raw]],i)=>{
+      const buf=Uint8Array.from(atob(raw),c=>c.charCodeAt(0)).buffer;
+      const g=new THREE.BufferGeometry();
+      g.setAttribute('position',new THREE.BufferAttribute(new Float32Array(buf,0,3*n),3));
+      g.setAttribute('normal',new THREE.BufferAttribute(new Float32Array(buf,12*n,3*n),3));
+      g.setAttribute('uv',new THREE.BufferAttribute(new Float32Array(buf,24*n,2*n),2));
+      g.setIndex(new THREE.BufferAttribute(new Uint16Array(buf,32*n),1));
+      function load(suffix){
+        const t=new THREE.TextureLoader().load('assets/'+name+suffix+'.jpg');
+        t.flipY=false;t.anisotropy=low?2:4;detailTextures.push(t);return t;
+      }
+      const map=load('_diff_1k');map.colorSpace=THREE.SRGBColorSpace;
+      const m=new THREE.MeshLambertMaterial({map,side:THREE.DoubleSide,alphaMap:i===3?null:load('_alpha'),alphaTest:i===3?0:.44});
+      detailMaterials.push(m);
+      const b=batch(g,m,(low?[15,7,95,3]:[40,20,300,7])[i],i!==2&&!low);
+      b.receiveShadow=true;
+      return b;
+    });
+    function undergrowth(cx,cz){
+      const reach=low?14:23;
+      for(let g=Math.floor(cz-reach);g<cz+reach;g++){
+        for(const s of [-1,1]){
+          const r=randomSource(stir(g,s,4025));
+          const bank=r()<.48;
+          const z=g+r(),x=bank?trail.riverX(z)+s*(trail.riverWidth(z)*.5+.74+r()*1.12):trail.roadX(z)+s*(trail.roadWidth(z)*.5+.64+r()*2.38);
+          if(Math.abs(cx-x)>reach||trail.bridgeAt(x,z,1.7))continue;
+          const y=trail.ground(x,z);
+          if(bank&&y>-.24&&r()<.47)put(detail[3],x,y-.22,z,r()*TAU,.42+r()*.89,.61+r()*.23);
+          if(!valid(x,z,.08,-2)||y<.07)continue;
+          const k=r()<.65?0:1;
+          put(detail[k],x,y-.04,z,r()*TAU,(k===1?4.6:2.37)*(.77+r()*.58),.6+r()*.38);
+        }
+      }
+      for(let g=Math.floor(cz-reach);g<cz+reach;g++)for(const side of [-1,1]){
+        const r=randomSource(stir(g,side,377));
+        for(let n=0;n<(low?3:6);n++){
+          const z=g+r(),x=trail.roadX(z)+side*(trail.roadWidth(z)*.5-.14+r()*1.24);
+          if(Math.abs(cx-x)>reach||!valid(x,z,-.25,-2))continue;
+          put(detail[2],x,trail.ground(x,z)-.017,z,r()*TAU,1.08+r()*1.68,.55+r()*.39);
+        }
+      }
+    }
+    const spacing=8.75, cache=new Map(), sectorSize=16, huts=trail.huts || [];
     function valid(x,z,extra, hutPadding=0) {
       if(!trail.endless&&(Math.abs(x)>trail.halfSize-2||Math.abs(z)>trail.halfSize-2))return false;
       if(trail.bridgeAt(x,z,extra+1.4) || Math.abs(x-trail.roadX(z))<trail.roadWidth(z)*.5+extra ||
@@ -491,7 +535,7 @@
       const r=randomSource(stir(gx,gz,73)), x=(gx+r()*.9+.05)*spacing,z=(gz+r()*.9+.05)*spacing;
       let plant=null;
       const habitat=trail.habitat(x,z);
-      if(valid(x,z,2.2,1) && r()>(habitat.id==='gap'?.61:habitat.id==='wetland'?.30:.10)){
+      if(valid(x,z,2.2,1) && r()>(habitat.id==='gap'?.46:habitat.id==='wetland'?.30:.10)){
         const bank=habitat.edge;
         const selector=r(); let k;
         if(habitat.id==='bamboo') k=selector<.76?5:3;
@@ -500,14 +544,27 @@
         else if(selector<.58) k=5;
         else k=Math.floor(r()*3);
         const h=trail.ground(x,z);
-        if(h>.16) plant={x,z,h,k,s:(.64+r()*.51)*(habitat.id==='upland'?1.28:1),a:r()*TAU,v:.78+r()*.30};
+        if(h>.16) plant={x,z,h,k,s:(.72+r()*.61)*(habitat.id==='upland'?1.28:1),a:r()*TAU,v:.78+r()*.30};
       }
       cells.set(id,plant); return plant;
     }
-    const allBatches=[...treeMeshes,...sprites,...groundPlants];
+    const allBatches=[...treeMeshes,...sprites,...groundPlants,...detail];
+    // Trim only close foreground vegetation between the chase lens and subject.
+    const clearLens={value:0};
+    for(const m of [mat,...detailMaterials.slice(0,3)]){
+      const compile=m.onBeforeCompile;
+      m.onBeforeCompile=shader=>{
+        compile.call(m,shader);
+        shader.uniforms.clearLens=clearLens;
+        shader.vertexShader='varying vec3 lensPosition;\n'+shader.vertexShader.replace('#include <project_vertex>','#include <project_vertex>\nlensPosition=mvPosition.xyz;');
+        shader.fragmentShader='varying vec3 lensPosition;uniform float clearLens;\n'+shader.fragmentShader.replace('#include <alphatest_fragment>',`#include <alphatest_fragment>
+          if(-lensPosition.z<clearLens && length(lensPosition.xy)<.63+.29*abs(lensPosition.z))discard;`);
+      };
+      m.customProgramCacheKey=()=>m===mat?'moving-leaves':'field-plants';
+    }
     let aerialMeshes=null, overhead=false;
     function createAerialForest() {
-      const groups=[[],[],[]],step=low?47:spacing*2.5,edge=Math.ceil(trail.halfSize/step);
+      const groups=[[],[],[]],step=low?47:35,edge=Math.ceil(trail.halfSize/step);
       for(let gz=-edge;gz<edge;gz++)for(let gx=-edge;gx<edge;gx++){
         const r=randomSource(stir(gx,gz,1882));
         const x=(gx+.1+r()*.8)*step,z=(gz+.1+r()*.8)*step;
@@ -551,6 +608,7 @@
       clock.value=t;
       const pos=camera.position, cx=pos.x, cz=pos.z;
       const mode=camera.userData.explorationMode;
+      clearLens.value=(mode==="bike"||mode==="boar")&&camera.fov<70?Math.min(3.4,pos.distanceTo(camera.userData.focusPoint)-.9):0;
       const altitude=pos.y-trail.ground(cx,cz);
       const flyover=(mode==='overview'||mode==='free')&&altitude>(overhead?54:64);
       scene.userData.aerialForest=flyover;
@@ -568,7 +626,7 @@
       if(Math.abs(cx-lastX)+Math.abs(cz-lastZ)<(low?6.2:4.15))return;
       lastX=cx;lastZ=cz;
       allBatches.forEach(b=>b.count=0);
-      const radius=low?290:405, near=low?55:78, underRadius=low?31:43;
+      const radius=low?250:355, near=low?37:55, underRadius=low?36:53;
       const gx0=Math.floor(cx/spacing),gz0=Math.floor(cz/spacing);
       const gridRadius=Math.ceil(radius/spacing);
       for(let gz=gz0-gridRadius;gz<=gz0+gridRadius;gz++){
@@ -581,7 +639,15 @@
           else put(sprites[p.k],p.x,p.h-.13,p.z,Math.atan2(dx,dz),p.s,p.v);
         }
       }
-      const floorStep=low?4.9:4.7;
+      undergrowth(cx,cz);
+      // Secondary crowns and shrub layers fill the understory on exposed hillsides.
+      for(let j=Math.floor(cz/5)-22;j<cz/5+22;j++)for(let i=Math.floor(cx/5)-22;i<cx/5+22;i++){
+        const r=randomSource(stir(i,j,774)),x=(i+r())*5,z=(j+r())*5;
+        if(!valid(x,z,1)||Math.hypot(cx-x,cz-z)<12)continue;
+        const y=trail.ground(x,z);
+        if(y>0)put(sprites[r()<.5?1:6],x,y-.21,z,Math.atan2(cx-x,cz-z),.17+r()*.37,.52+r()*.29);
+      }
+      const floorStep=low?3.6:2.95;
       const span=Math.ceil(underRadius/floorStep),i0=Math.floor(cx/floorStep),j0=Math.floor(cz/floorStep);
       for(let j=j0-span;j<=j0+span;j++) for(let i=i0-span;i<=i0+span;i++) {
         const r=randomSource(stir(i,j,399));
@@ -592,7 +658,7 @@
           const habitat=trail.habitat(x,z);
           const k=habitat.id==='wetland'?3:habitat.id==='gap'?(r()<.64?1:2):r()<.62?0:1;
           const h=trail.ground(x,z);
-          if(h>.1) put(groundPlants[k],x,h-.035,z,r()*TAU,.65+r()*1.42,.7+r()*.37);
+          if(h>.1) put(groundPlants[k],x,h-.045,z,r()*TAU,.68+r()*1.56,.7+r()*.37);
         }
       }
       // Cluster emergent reeds along damp banks and keep crossings open.
@@ -632,6 +698,7 @@
       }
       for(const batch of aerialMeshes||[])batch.material.dispose();
       mat.dispose();distantMaterial.dispose();atlas.dispose();
+      for(const item of [...detailTextures,...detailMaterials])item.dispose();
       cache.clear();
     }
     return {update,dispose};

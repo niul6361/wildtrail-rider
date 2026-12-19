@@ -77,7 +77,7 @@
             }
             float relief = texture2D(floorDetail, groundPoint.xz * .21).r;
             float near = 1.-smoothstep(22.,190.,distance(cameraPosition,groundPoint));
-            diffuseColor.rgb *= mix(1., .72 + relief * .55, near);`);
+            diffuseColor.rgb = mix(diffuseColor.rgb,vec3(.86,.88,.87)*relief*1.84,near*.91);`);
       };
     }
     function update(camera){

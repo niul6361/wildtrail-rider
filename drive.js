@@ -766,9 +766,9 @@
         );
       } else {
         const scenic = mode === 1;
-        const yaw = orbitYaw + (scenic ? -1.99 : -0.33);
-        const range = (walking ? 0.76 : 1) * (scenic ? 4.45 : 4.55 + Math.min(1.65, Math.abs(speed) * 0.067)) * (1 + 0.23 * narrow) * zoom;
-        const raise = (walking ? 0.7 : 1) * (scenic ? 1.78 : 2.26) + orbitPitch * 3.4 + 1.05 * (zoom - 1) + narrow * 0.25;
+        const yaw = orbitYaw + (scenic ? -2.13 : -0.47);
+        const range = (walking ? 0.76 : 1) * (scenic ? 3.73 : 4.24 + Math.min(1.65, Math.abs(speed) * 0.067)) * (1 + 0.23 * narrow) * zoom;
+        const raise = (walking ? 0.7 : 1) * (scenic ? 1.43 : 1.96) + orbitPitch * 3.4 + 1.05 * (zoom - 1) + narrow * 0.25;
         const side = Math.sin(yaw) * range;
         const back = Math.cos(yaw) * range;
         targetVector.set(
@@ -1249,8 +1249,8 @@
       screenNdc=new T.Vector2();
       camera.userData.focusPoint = focusPoint;
       camera.userData.explorationMode = explorationMode;
-      scene.add(new T.HemisphereLight(0xdce8f0, 0x7b7850, 1.23));
-      sun = new T.DirectionalLight(0xffefd0, 2.25);
+      scene.add(new T.HemisphereLight(0xe1eeff, 0x918975, trail.city?1.72:1.08));
+      sun = new T.DirectionalLight(0xffebce, 2.45);
       sun.position.set(-46, 62, -76);
       sun.castShadow = true;
       sun.shadow.camera.left = -26;

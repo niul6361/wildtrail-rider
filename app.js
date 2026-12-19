@@ -248,7 +248,7 @@
   function loadScript(src){
     if(loadedScripts.has(src))return loadedScripts.get(src);
     const task=new Promise((resolve,reject)=>{
-      const tag=document.createElement('script');tag.src=src;
+      const tag=document.createElement('script');tag.src=src.startsWith('assets/')?src:src+'?v=250';
       tag.onload=resolve;tag.onerror=()=>{loadedScripts.delete(src);tag.remove();reject(new Error('场景文件加载失败，请检查网络后重试。'));};
       document.head.append(tag);
     });
@@ -258,7 +258,7 @@
     await loadScript('assets/three.min.js');
     const files=['rider.js','watercraft.js','drive.js'];
     if(currentTerrain().realCity)files.push('assets/geo-'+currentTerrain().id+'.js','assets/geophoto-catalog.js');
-    else files.push('world.js','forest.js','village.js','ecology.js','fauna.js','expansion.js');
+    else files.push('assets/biome.js','world.js','forest.js','village.js','ecology.js','fauna.js','expansion.js');
     await Promise.all(files.map(loadScript));
   }
   /* SCENE_LOADER_END */

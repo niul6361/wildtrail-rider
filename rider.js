@@ -53,7 +53,7 @@
     }
     // The axial grain follows each profile from shoulder to tail and muzzle to jowl.
     const furTexture = coatTexture || (coatTexture = canvasTexture(512, (c, n) => {
-      c.fillStyle = "#584536";
+      c.fillStyle = "#48372d";
       c.fillRect(0, 0, n, n);
       for (let i = 0; i < 44000; i++) {
         const x = random() * n, y = random() * n;
@@ -76,17 +76,17 @@
     function mat(color, roughness, metalness, extra) {
       return new T.MeshStandardMaterial(Object.assign({color, roughness, metalness}, extra));
     }
-    const steel=mat(0x535b5a,.42,.5), alloy=mat(0xb0b3a6,.33,.62);
+    const steel=mat(0x929a9c,.29,.68), alloy=mat(0xe0e4dd,.21,.76);
     const dark=mat(0x232828,.63,.32), rubber=mat(0x20211e,.93,.015);
-    const tread=mat(0x272723,.88,.02), olive=mat(0x536442,.43,.30);
+    const tread=mat(0x272723,.88,.02), olive=mat(0xb32913,.245,.44);
     const ink=mat(0x242521,.65,.06), ochre=mat(0xc9af71,.40,.30);
     const saddle=mat(0x633e27,.67,.04,{map:leatherTexture});
-    const duffel=mat(0x6b6a4a,.95,0,{map:leatherTexture});
+    const duffel=mat(0xa88a59,.95,0,{map:leatherTexture});
     const coat=mat(0xffffff,.94,0,{map:furTexture, vertexColors:true});
     const hair=mat(0xffffff,.96,0,{side:T.DoubleSide,vertexColors:true});
-    const skin=mat(0x6e5142,.83,.01,{map:leatherTexture});
+    const skin=mat(0x513932,.83,.01,{map:leatherTexture});
     const earPink=mat(0x886657,.92,0,{map:leatherTexture,side:T.DoubleSide});
-    const hoof=mat(0x302c25,.62,.04), ivory=mat(0xdac8a3,.44,.02);
+    const hoof=mat(0x302c25,.62,.04), ivory=mat(0xf3d7a4,.44,.02);
     const eye=mat(0x211910,.22,.03), amber=mat(0x765738,.39,.03);
     const lens=mat(0xffe5a5,.18,.18,{emissive:0xffc865,emissiveIntensity:.47});
     const red=mat(0xcf3e29,.28,.13,{emissive:0x851c10,emissiveIntensity:.4});
@@ -196,6 +196,15 @@
       add(node,geometry(p,idx,uv),m);
     }
     // Closed smooth cross-sections, ordered front to back.
+    // Subdivide the silhouettes while keeping each measured cross-section.
+    function smoothProfile(rows) {
+      const curve=new T.CatmullRomCurve3(rows.map(r=>v(r[0],r[1],r[2])));
+      return Array.from({length:rows.length*3-2},(_,i)=>{
+        const p=curve.getPoint(i/(rows.length*3-3)), j=Math.min(rows.length-2,Math.floor(i/3)),f=i/3-j;
+        const r=rows[j],l=rows[j+1],a=rows[Math.max(0,j-1)],b=rows[Math.min(rows.length-1,j+2)];
+        return [p.x,p.y,p.z,r[3]+(l[3]-r[3])*f*f*(3-2*f)+.5*f*(1-f)*((1-f)*(l[3]-a[3])-f*(b[3]-r[3]))];
+      });
+    }
     function loft(node,m,rows,sectors=20,shade) {
       const pos=[], uv=[], idx=[], cols=[];
       rows.forEach(([z,cy,w,h,cx=0],j)=>{
@@ -383,6 +392,36 @@
       path(chassis,dark,[[-.13,.424,.056],[-.139,.467,.14],[-.139,.468,.713],[-.139,.415,.835]],.008,19);
       path(chassis,steel,[[-.137,.464,.105],[-.138,.493,.369],[-.138,.489,.772]],.006,12);
     }
+    function buildJet(){
+      group.name='野猪与水上摩托';
+      chassis.position.y=-.54;
+      steering=child(chassis,'转向柱');steering.position.set(0,0,-.82);
+      front=child(chassis,'导流罩');rear=child(chassis,'喷射泵');
+      const enamel=mat(0x0c6971,.24,.27),stripe=mat(0xfec23a,.31,.24);
+      const hull=[[-1.73,.872,.018,.025],[-1.57,.795,.272,.11],[-1.32,.713,.449,.17],
+        [-.89,.609,.558,.232],[-.17,.526,.584,.26],[.67,.503,.579,.247],
+        [1.15,.51,.533,.202],[1.36,.523,.46,.151]];
+      loft(chassis,ink,smoothProfile(hull),36);
+      loft(chassis,enamel,smoothProfile(hull.map(([z,y,w,h])=>[z,y+h*.67,w*1.06,h*.52])),34);
+      loft(chassis,stripe,smoothProfile(hull.map(([z,y,w,h])=>[z,y+h*.54,w*1.081,.031])),30);
+      loft(chassis,enamel,smoothProfile([[-1.52,.858,.07,.046],[-1.27,.934,.246,.109],[-.91,.955,.371,.205],[-.58,.918,.322,.197],[-.31,.817,.206,.139],[.16,.763,.144,.088]]),28);
+      loft(chassis,olive,smoothProfile([[-.32,.797,.133,.134],[.16,.835,.204,.163],[.61,.892,.256,.202],[.958,.81,.263,.165],[1.198,.715,.156,.091]]),26);
+      loft(chassis,ink,smoothProfile([[-.17,.928,.068,.038],[.078,.974,.141,.075],[.38,.965,.196,.089],[.624,1.02,.216,.106],[.9,1.008,.206,.108],[1.044,.919,.136,.062]]),28);
+      tube(chassis,steel,[0,.897,-.789],[0,1.22,-.61],.088,.064);
+      tube(steering,steel,[-.381,1.231,.225],[.381,1.231,.225],.022);
+      box(steering,ink,[0,1.242,.22],[.19,.087,.089],euler(-.47));
+      box(steering,mirrorPanel(),[0,1.269,.255],[.153,.046,.006],euler(-.47));
+      function mirrorPanel(){return mat(0x163142,.15,.57);}
+      for(const s of [-1,1]){
+        box(chassis,rubber,[s*.327,.772,.385],[.291,.053,1.538]);
+        for(let j=0;j<15;j++)box(chassis,dark,[s*.34,.802,-.286+j*.095],[.229,.011,.03]);
+        path(chassis,alloy,[[s*.221,.803,.994],[s*.303,.876,1.054],[s*.347,.799,1.225]],.018,18);
+        for(let j=0;j<4;j++)box(chassis,ink,[s*(.327+j*.008),.991,-.718-j*.049],[.042,.105,.02],euler(.43));
+      }
+      tube(chassis,alloy,[0,.534,1.295],[0,.534,1.45],.137,.119,24);
+      tube(chassis,ink,[0,.534,1.451],[0,.534,1.46],.092,.094,24);
+    }
+
     function buildAlternative() {
       const bicycle=vehicle==="bicycle", electric=vehicle==="electric";
       const paint=mat(bicycle?0xa04835:electric?0x739b8d:0x214f73,.35,.32,
@@ -541,8 +580,83 @@
       }
     }
     if (!onFoot) {
-      if(vehicle==="classic")buildMotorcycle();
+      if(vehicle==="jet")buildJet();
+      else if(vehicle==="classic")buildMotorcycle();
       else buildAlternative();
+      // Round glass, stems, control housings and split grips rotate with the front fork.
+      const mirror=mat(0xb8d8e4,.085,.92);
+      const signal=mat(0xff8a19,.25,.18,{emissive:0xf97405,emissiveIntensity:.35});
+      for(const s of [-1,1]){
+        const z=-.595-steering.position.z,h=1.231-steering.position.y;
+        for(let j=0;j<9;j++)tube(steering,dark,[s*(.28+j*.011),h,z],[s*(.284+j*.011),h,z],.022);
+        if(vehicle==="bicycle")continue;
+        tube(steering,steel,[s*.236,h,z],[s*.279,h,z],.033,.032,16);
+        path(steering,alloy,[[s*.255,h,z],[s*.274,h+.082,z-.025],[s*.39,h+.157,z-.042],[s*.414,h+.167,z-.05]],.009,16,8);
+        ell(steering,ink,[s*.424,h+.182,z-.05],[.079,.067,.027],euler(-.16,s*.26),23);
+        ell(steering,mirror,[s*.429,h+.185,z-.036],[.071,.06,.016],euler(-.16,s*.26),23);
+        if(vehicle==="classic"){
+          tube(chassis,ink,[s*.038,.841,.943],[s*.159,.841,.943],.012);
+          ell(chassis,signal,[s*.168,.841,.949],[.036,.032,.033]);
+          // Curved leather saddle bags with two belts, brass hardware and side pockets.
+          const bag=mat(0x984621,.70,.04,{map:materialScans.hide,normalMap:materialScans.hideNormal,normalScale:new T.Vector2(.27,.27)});
+          const rows=[[.454,.02,.072],[.47,.064,.124],[.51,.082,.145],[.72,.085,.148],[.837,.08,.137],[.86,.052,.11],[.869,.012,.059]];
+          loft(chassis,bag,rows.map(([z,w,h])=>[z,.773,w,h,s*.251]),28);
+          loft(chassis,saddle,rows.map(([z,w,h])=>[z,.845,w*1.04,h*.64,s*.251]),26);
+          for(const z of [.546,.78]){
+            add(chassis,new T.TorusGeometry(1,.064,6,36),ink,v(s*.251,.773,z),undefined,v(.087,.155,.19));
+            box(chassis,ochre,[s*.345,.784,z],[.012,.049,.039]);
+            box(chassis,ink,[s*.352,.784,z],[.004,.032,.025]);
+            tube(chassis,alloy,[s*.356,.784,z-.019],[s*.356,.784,z+.019],.003);
+          }
+          path(chassis,alloy,[[s*.11,.876,.525],[s*.154,.896,.568],[s*.165,.886,.746],[s*.11,.862,.819]],.011,17);
+          for(let j=0;j<12;j++){
+            const a=j*tau/12;
+            tube(chassis,ochre,[s*.18,.528+.084*Math.cos(a),-.078+.084*Math.sin(a)],[s*.187,.528+.084*Math.cos(a),-.078+.084*Math.sin(a)],.005,.005,6);
+          }
+          ell(chassis,ochre,[s*.176,.931,-.331],[.011,.046,.077]);
+          ell(chassis,ink,[s*.181,.931,-.331],[.009,.035,.066]);
+          for(let j=-1;j<2;j++)box(chassis,ochre,[s*.191,.933+.012*j,-.335],[.003,.005,.071-.017*Math.abs(j)],euler(0,0,0));
+        }
+      }
+      if(vehicle!=="bicycle"&&vehicle!=="jet"){
+        const z=vehicle==="classic"?1.092:vehicle==="electric"?.913:.994;
+        const h=vehicle==="modern"?.77:.693;
+        tube(chassis,steel,[0,h+.118,z-.159],[0,h,z],.024);
+        box(chassis,ink,[0,h,z],[.239,.128,.019],euler(-.24));
+        const id=canvasTexture(256,(c,n)=>{
+          c.fillStyle='#ffcc53';c.fillRect(0,0,n,n);c.strokeStyle='#261711';c.lineWidth=6;c.strokeRect(6,7,244,242);
+          c.fillStyle='#1b1916';c.textAlign='center';c.font='bold 46px sans-serif';c.fillText('WILDTRAIL',128,64);
+          c.scale(1,1.9);c.font='bold 64px sans-serif';c.fillText('WT 25',128,116);
+        });
+        add(chassis,new T.PlaneGeometry(.228,.119),mat(0xffffff,.39,.1,{map:id}),v(0,h+.003,z+.011),euler(-.24));
+      }
+      // Folded cotton scarf wraps the sloping neck.
+      const scarf=mat(0xc61a04,.82,.01,{normalMap:materialScans.hideNormal,normalScale:new T.Vector2(.15,.15)});
+      const hem=mat(0xffb762,.79,0);
+      for(let i=0;i<6;i++){
+        add(animal,new T.TorusGeometry(.255,.034,10,52),scarf,v(0,1.70+i*.014,-.114-i*.014),euler(.73-.035*i),v(1,1.22,1));
+      }
+      add(animal,new T.TorusGeometry(.282,.005,6,52),hem,v(0,1.718,-.129),euler(.69),v(1,1.19,1));
+      ell(animal,scarf,[-.171,1.958,.032],[.087,.061,.074],euler(.3,.2,.3));
+      for(const sign of [-1,1]){
+        const cloth=child(animal,'飘带');
+        cloth.position.set(-.168,1.956,.012);
+        const geo=new T.PlaneGeometry(.117,sign>0?.49:.38,5,18);
+        geo.rotateX(-pi/2);geo.translate(0,0,sign>0?.245:.19);
+        const clothMat=scarf.clone();clothMat.side=T.DoubleSide;
+        const mesh=new T.Mesh(geo,clothMat);cloth.add(mesh);mesh.castShadow=true;
+        const pos=geo.attributes.position,orig=pos.array.slice();
+        cloth.userData.wave=(t,speed)=>{
+          const wind=Math.min(1,Math.abs(speed)*.09);
+          for(let i=0;i<pos.count;i++){
+            const x=orig[3*i],z=orig[3*i+2],f=z*2;
+            pos.setXYZ(i,x+f*(-.186+sign*.071+.03*Math.sin(t*6-z*9)),
+              f*(.014+sign*.052+.057*Math.sin(z*17-t*(3+wind*5))-.21*f*(1-wind)+wind*.064)+x*x*4,z+.045*f*Math.sin(35*x));
+          }
+          pos.needsUpdate=true;geo.computeVertexNormals();
+        };
+      }
+
       // The fork turns where it meets the frame. The wheel and handlebars
       // share that pivot, while the original neutral geometry is preserved.
       const offset=vehicle==="classic"?.196:.224;
@@ -554,31 +668,31 @@
     }
 
 
-    const torso = onFoot ? [
+    const torso = smoothProfile(onFoot ? [
       [-.499,.692,.059,.072],[-.458,.708,.147,.159],[-.380,.714,.204,.210],
       [-.287,.701,.238,.255],[-.176,.679,.257,.279],[-.060,.649,.269,.284],
       [.080,.621,.263,.264],[.236,.610,.248,.237],[.350,.614,.237,.221],
       [.443,.619,.224,.211],[.524,.628,.201,.193],[.594,.631,.148,.156],
       [.634,.638,.092,.108],[.657,.647,.018,.031]
     ] : [
-      [-.289,1.665,.05,.09],[-.258,1.681,.117,.171],[-.196,1.691,.190,.223],
-      [-.105,1.683,.231,.262],[.002,1.644,.247,.294],[.102,1.579,.247,.292],
-      [.217,1.490,.237,.276],[.336,1.402,.231,.241],[.439,1.342,.211,.203],
-      [.512,1.327,.170,.159],[.561,1.327,.108,.120],[.590,1.331,.022,.036]
-    ];
-    const face=[
-      [-.710,1.743,.050,.046],[-.682,1.747,.072,.061],[-.620,1.761,.078,.065],
-      [-.549,1.781,.097,.079],[-.485,1.803,.126,.104],[-.424,1.823,.154,.134],
-      [-.348,1.838,.175,.154],[-.267,1.839,.178,.159],[-.191,1.823,.161,.147],
-      [-.119,1.790,.131,.127],[-.074,1.753,.066,.075]
-    ];
+      [-.344,1.678,.112,.133],[-.265,1.689,.197,.209],[-.196,1.693,.241,.266],
+      [-.106,1.668,.274,.324],[.01,1.617,.287,.365],[.119,1.519,.285,.381],
+      [.216,1.425,.272,.345],[.327,1.348,.263,.315],[.42,1.31,.247,.281],
+      [.508,1.294,.193,.235],[.576,1.296,.136,.157],[.606,1.301,.036,.050]
+    ]);
+    const face=smoothProfile([
+      [-.718,1.738,.071,.055],[-.667,1.736,.089,.076],[-.603,1.742,.100,.093],
+      [-.547,1.758,.121,.114],[-.486,1.788,.149,.139],[-.425,1.806,.172,.164],
+      [-.348,1.815,.205,.195],[-.265,1.811,.216,.212],[-.191,1.795,.205,.206],
+      [-.108,1.766,.172,.171],[-.064,1.752,.104,.114]
+    ]);
     function coatShade(t,cs,a) {
       const upper=(cs+1)*.5;
-      const value=.64+upper*.34+.10*Math.cos(a*2.6+t*9)*Math.sin(t*pi);
+      const value=.43+upper*.61+.10*Math.cos(a*2.6+t*9)*Math.sin(t*pi);
       return [value*1.01,value*.98,value*.95];
     }
     function faceShade(t,cs,a) {
-      const snout=.90+.25*(1-t), chin=1+Math.max(-cs,0)*.20;
+      const snout=.72+.50*t, chin=1+Math.max(-cs,0)*.34;
       const eyeBand=1-.21*Math.exp(-Math.pow((t-.62)*4.4,2))*Math.pow(Math.abs(Math.sin(a)),3);
       return [snout*chin*eyeBand,snout*chin*eyeBand*.98,snout*chin*eyeBand*.95];
     }
@@ -682,15 +796,15 @@
         const foot={hoof:rearHoof,side:s,grip:false,reference:v(s*.226,.438,.009)};
         ridingContacts.push(hand,foot);
         tapered(animal,coat,[
-          [s*.115,1.720,-.165,.095,.122],[s*.176,1.646,-.143,.096,.121],
-          [s*.213,1.516,-.083,.083,.087],[s*.235,1.429,-.068,.067,.062],
-          [s*.239,1.397,-.108,.058,.062],[s*.253,1.381,-.211,.051,.047],
+          [s*.115,1.720,-.165,.095,.122],[s*.191,1.646,-.143,.125,.153],
+          [s*.231,1.516,-.083,.104,.111],[s*.245,1.429,-.068,.087,.087],
+          [s*.249,1.397,-.108,.077,.076],[s*.265,1.381,-.211,.065,.061],
           [s*.287,1.337,-.405,.041,.039],[s*.301,1.295,-.503,.034,.033],
           [s*.317,1.266,-.553,.035,.036],[s*.321,1.239,-.578,.034,.039]
         ],15,32,legShade,hand);
         tapered(animal,coat,[
-          [s*.100,1.364,.37,.104,.149],[s*.174,1.248,.350,.111,.143],
-          [s*.221,1.096,.204,.089,.110],[s*.230,1.007,.141,.070,.081],
+          [s*.100,1.364,.37,.104,.149],[s*.181,1.248,.350,.132,.174],
+          [s*.222,1.096,.204,.114,.137],[s*.230,1.007,.141,.089,.091],
           [s*.221,.897,.195,.064,.066],[s*.208,.752,.279,.053,.055],
           [s*.212,.676,.286,.042,.049],[s*.218,.635,.250,.038,.040],
           [s*.218,.535,.155,.032,.037],[s*.224,.462,.056,.031,.033],
@@ -712,33 +826,33 @@
     }
 
     // The muzzle inclines slightly upwards, with soft rims around the nostrils.
-    ell(head,skin,[0,1.741,-.707],[.074,.058,.031],euler(-.08,0,0),22);
+    ell(head,skin,[0,1.741,-.707],[.092,.071,.039],euler(-.08,0,0),22);
     for(const s of [-1,1]){
-      ell(head,ink,[s*.032,1.747,-.7325],[.014,.020,.0051],euler(-.085,s*-.15,s*.46),16);
+      ell(head,ink,[s*.037,1.747,-.741],[.019,.025,.008],euler(-.085,s*-.15,s*.46),16);
       path(head,skin,[[s*.016,1.752,-.735],[s*.024,1.768,-.731],[s*.043,1.765,-.727],[s*.048,1.755,-.727]],.0029,9,5);
-      path(head,hoof,[[s*.056,1.714,-.682],[s*.077,1.720,-.617],[s*.094,1.729,-.558],[s*.105,1.723,-.523]],.0039,12,5);
+      path(head,hoof,[[s*.063,1.704,-.688],[s*.095,1.703,-.617],[s*.112,1.715,-.558],[s*.128,1.711,-.523]],.0039,12,5);
       tapered(head,ivory,[
-        [s*.083,1.714,-.552,.020],[s*.101,1.713,-.561,.019],
-        [s*.115,1.727,-.572,.016],[s*.122,1.751,-.580,.012],
-        [s*.122,1.772,-.582,.006],[s*.116,1.787,-.580,.0008]
-      ],11,18);
-      tapered(head,ivory,[[s*.108,1.749,-.522,.016],[s*.124,1.744,-.527,.013],[s*.134,1.747,-.526,.009],[s*.139,1.761,-.521,.001]],9,12);
+        [s*.094,1.680,-.529,.030],[s*.126,1.687,-.549,.030],
+        [s*.153,1.716,-.562,.024],[s*.162,1.760,-.568,.018],
+        [s*.156,1.807,-.559,.009],[s*.143,1.841,-.542,.0007]
+      ],15,25);
+      tapered(head,ivory,[[s*.128,1.763,-.52,.018],[s*.146,1.737,-.52,.016],[s*.167,1.746,-.516,.010],[s*.175,1.776,-.511,.001]],10,16);
       // Eyelids wrap the small dark eye under a heavy brow.
-      const eyeX=s*.151;
+      const eyeX=s*.170;
       ell(head,skin,[eyeX,1.859,-.409],[.013,.025,.033],euler(0,-s*.28,0),16);
-      ell(head,amber,[s*.162,1.859,-.410],[.009,.018,.022],euler(0,-s*.28,0),16);
-      ell(head,eye,[s*.168,1.860,-.414],[.005,.014,.013],euler(0,-s*.28,0),16);
-      ell(head,ivory,[s*.1721,1.867,-.419],[.0019,.0029,.0031],undefined,8);
-      path(head,hoof,[[s*.146,1.861,-.438],[s*.155,1.877,-.427],[s*.165,1.880,-.401],[s*.169,1.868,-.379]],.005,10,5);
+      ell(head,amber,[s*.178,1.859,-.410],[.009,.018,.022],euler(0,-s*.28,0),16);
+      ell(head,eye,[s*.184,1.860,-.414],[.005,.014,.013],euler(0,-s*.28,0),16);
+      ell(head,ivory,[s*.189,1.867,-.419],[.0019,.0029,.0031],undefined,8);
+      path(head,hoof,[[s*.160,1.861,-.438],[s*.172,1.877,-.427],[s*.182,1.881,-.401],[s*.191,1.868,-.379]],.009,10,5);
       path(head,skin,[[s*.148,1.852,-.43],[s*.163,1.844,-.411],[s*.167,1.850,-.391]],.004,8,5);
 
       // Narrow, pointed ears form a cup with a thick outer fold.
       const e=[
-        [.092,1.911,-.328],[.101,1.989,-.318],[.127,2.063,-.307],[.165,2.122,-.281],
-        [.195,2.150,-.247],[.205,2.140,-.228],[.201,2.087,-.216],[.183,2.022,-.207],
-        [.170,1.969,-.222],[.158,1.919,-.251]
+        [.09,1.957,-.318],[.115,2.018,-.305],[.177,2.078,-.285],[.235,2.111,-.247],
+        [.281,2.115,-.212],[.286,2.098,-.201],[.274,2.05,-.196],[.253,1.997,-.206],
+        [.220,1.946,-.217],[.164,1.913,-.249]
       ];
-      const center=v(s*.151,2.009,-.249), n=e.length, ep=[],eu=[],ei=[],ec=[];
+      const center=v(s*.197,2.01,-.253), n=e.length, ep=[],eu=[],ei=[],ec=[];
       const outer=e.map(p=>v(s*p[0],p[1],p[2]));
       const rings=[{f:.018,z:.015},{f:.56,z:.020},{f:1,z:0},{f:.97,z:-.011},{f:.76,z:-.024}];
       rings.forEach(({f,z},j)=>{
@@ -760,7 +874,7 @@
         ii.push(0,i+1,1+(i+1)%n);
       }
       add(head,geometry(ip,ii,iu),earPink);
-      path(head,skin,[[s*.135,1.952,-.276],[s*.149,1.984,-.274],[s*.151,2.025,-.273],[s*.172,2.078,-.269]],.0044,12,5);
+      path(head,skin,[[s*.157,1.952,-.288],[s*.166,1.994,-.286],[s*.189,2.032,-.284],[s*.239,2.078,-.263]],.0044,12,5);
     }
     // Distinct guard hairs lift off the crest; shorter directional hairs catch light on the flanks.
     const hairs=[],hairCols=[],hairIdx=[];
@@ -781,7 +895,7 @@
     function guardHairs(rows,count,crest,head) {
       const z0=rows[0][0]+.027,z1=rows[rows.length-1][0]-.035;
       const shades=(head?[0x604a38,0x705a44,0x907960,0x3d332c,0x796852]:
-                           [0x4b3b2e,0x5a4533,0x846f56,0x604e3c,0x9c876c,0x37312b]).map(x=>new T.Color(x));
+                           [0x4b3b2e,0x5a4533,0x846f56,0x604e3c,0x71563c,0x37312b]).map(x=>new T.Color(x));
       for(let i=0;i<count;i++){
         const z=z0+(z1-z0)*random();
         const a=crest?(random()-.5)*1.08:random()*tau;
@@ -791,17 +905,17 @@
         const pos=profile(rows,z,a), tang=profile(rows,z+.001,a).sub(pos).normalize();
         const axis=profile(rows,z,a+.01).sub(pos).normalize(), norm=tang.clone().cross(axis).normalize();
         const end=profile(rows,Math.min(z+l*scale,z1+.018),a+Math.sin(a)*(.05+random()*.09)*scale);
-        end.addScaledVector(norm,(crest?.025+random()*.048:.004+random()*.009)*scale);
+        end.addScaledVector(norm,(crest?.032+random()*.067:.004+random()*.009)*scale);
         pos.addScaledVector(norm,-.002);
-        blade(pos,end,norm,(.0015+random()*.003)*scale,shades[(random()*shades.length)|0]);
+        blade(pos,end,norm,(.0011+random()*.002)*scale,shades[(random()*shades.length)|0]);
       }
     }
-    guardHairs(torso,2300,false,false);guardHairs(torso,900,true,false);
+    guardHairs(torso,4400,false,false);guardHairs(torso,1620,true,false);
     if (onFoot) {
       add(animal, geometry(hairs, hairIdx, null, hairCols), hair);
       hairs.length = hairIdx.length = hairCols.length = 0;
     }
-    guardHairs(face,1150,false,true);guardHairs(face,260,true,true);
+    guardHairs(face,2050,false,true);guardHairs(face,260,true,true);
     for(const s of [-1,1]){
       const whisk=new T.Color(0xa58d70);
       for(let j=0;j<27;j++){
@@ -809,6 +923,11 @@
         const end=p.clone().add(v(s*(.018+random()*.037),-.013-random()*.017,-.006-random()*.016));
         blade(p,end,n,.0011+random()*.0007,whisk);
       }
+    }
+    for(const s of [-1,1]) for(let i=0;i<550;i++){
+      const z=-.54+random()*.32,a=s*(1.66+random()*.91),p=profile(face,z,a);
+      const end=p.clone().add(v(s*(.018+.036*random()),-.018-.056*random(),.023+.04*random()));
+      blade(p,end,v(s*.88,-.41,0),.0027,new T.Color([0x715640,0x907457,0x423026][i%3]));
     }
     add(head,geometry(hairs,hairIdx,null,hairCols),hair);
 
@@ -896,7 +1015,8 @@
       front.rotation.x=rear.rotation.x=roll;
       steeringAxis.rotation.y=-T.MathUtils.clamp(steer,-.65,.65);
       const travel=Math.min(1,Math.abs(speed)/7);
-      animal.position.y=.004*Math.sin(t*2.1)+travel*.008*Math.sin(t*15.2);
+      for(const obj of animal.children)obj.userData.wave?.(t,speed);
+      animal.position.y=(vehicle==="electric"?-.046:vehicle==="bicycle"?.053:0)+.004*Math.sin(t*2.1)+travel*.008*Math.sin(t*15.2);
       animal.rotation.x=.003*Math.sin(t*1.75)+travel*.005*Math.sin(t*12.3);
       animal.rotation.z=steer*.11*travel;
       inverseBody.copy(animal.quaternion).invert();
@@ -907,6 +1027,8 @@
           contactTarget.sub(steeringAxis.position).applyQuaternion(steeringAxis.quaternion).add(steeringAxis.position);
         }else if(crank){
           contactTarget.set(side*.223,.465+side*.09*Math.cos(pedalRoll),.010+side*.09*Math.sin(pedalRoll));
+        }else if(vehicle==="jet"){
+          contactTarget.set(side*.281,.833,-.023);
         }else if(vehicle==="electric"){
           contactTarget.set(side*.162,.492,-.091);
         }else{

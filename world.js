@@ -100,12 +100,14 @@
         vec2 mossUV=p*.23;
         vec2 earthUV=vec2(p.x*.26+p.y*.045,p.y*.26-p.x*.045);
         vec2 gravelUV=p*.38;
-        vec3 moss=texture2D(mossColor,mossUV).rgb*vec3(1.1,1.06,.78);
-        vec3 earth=texture2D(earthColor,earthUV).rgb*vec3(1.65,1.29,1.03);
+        vec3 moss=texture2D(mossColor,mossUV).rgb*vec3(.28,.46,.29);
+        vec3 earth=texture2D(earthColor,earthUV).rgb*vec3(1.13,.91,.73);
         vec3 gravel=texture2D(gravelColor,gravelUV).rgb*vec3(1.28,1.27,1.1);
         vec3 ground=mix(moss,gravel,bank);
         ground=mix(ground,earth*(1.+.24*ruts),road);
-        ground*=mix(.82,1.14,large)*(1.-.26*wet);
+        float canopy = smoothstep(.30,.70,fieldNoise(p*.17)+.27*fieldNoise(p*.72)+.13*fine);
+        float shade = mix(.38,1.,canopy);
+        ground*=mix(.60,1.08,large)*(1.-.36*wet)*mix(shade,.65+.35*shade,road);
         diffuseColor.rgb*=ground;
       `).replace('#include <roughnessmap_fragment>', `
         #include <roughnessmap_fragment>

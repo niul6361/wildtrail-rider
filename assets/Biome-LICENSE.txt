@@ -1,0 +1,7 @@
+Poly Haven • CC0 1.0 https://polyhaven.com/license
+Selected mesh variants converted for instancing. Material channels and authors credited below.
+https://polyhaven.com/a/fern_02 • Rob Tuytel, Rico Cilliers
+https://polyhaven.com/a/calathea_orbifolia_01 • Rob Tuytel, Rico Cilliers
+https://polyhaven.com/a/grass_bermuda_01 • Rico Cilliers
+https://polyhaven.com/a/rock_moss_set_01 • Kless Gyzen
+https://polyhaven.com/a/asphalt_02 (CC0, 2K diffuse)
