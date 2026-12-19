@@ -1,0 +1,111 @@
+WILDTRAIL · 實景照片來源
+Real streets and landmark photographs bundled for offline use.
+Subject placement uses Wikimedia locations and landmarks from © OpenStreetMap contributors (https://www.openstreetmap.org/copyright).
+Images were resized where necessary and converted to WebP. The original authors and licenses apply to the individual images and related crops.
+
+台北 101  ·  geophoto-taipei-101-full.webp
+Photograph by Alton.arts at English Wikipedia · CC BY-SA 3.0
+https://commons.wikimedia.org/wiki/File:101.portrait.altonthompson.jpg
+https://creativecommons.org/licenses/by-sa/3.0/
+Architect: C. Y. Lee & Partners
+
+象山遠眺台北 101  ·  geophoto-taipei-101-skyline.webp
+Photograph by Sinsyuan · CC BY-SA 4.0
+https://commons.wikimedia.org/wiki/File:Taipei_101_from_Xiangshan_20260927_(cropped).jpg
+https://creativecommons.org/licenses/by-sa/4.0/
+Architect: C. Y. Lee & Partners
+
+中正紀念堂  ·  geophoto-taipei-cks-front.webp
+Photograph by AngMoKio · CC BY-SA 3.0
+https://commons.wikimedia.org/wiki/File:Chiang_Kai-shek_memorial_amk.jpg
+https://creativecommons.org/licenses/by-sa/3.0/
+Architect: 楊卓成 (Yang Cho-cheng)
+
+中正紀念堂與中正區  ·  geophoto-taipei-cks-pavilion.webp
+Photograph by Ma Jien-kuo (Denglong) · Public domain
+https://commons.wikimedia.org/wiki/File:CKS_Memorial_Hall_Taipei.jpg
+https://commons.wikimedia.org/wiki/Template:PD-user
+Architect: 楊卓成 (Yang Cho-cheng)
+
+自由廣場牌樓  ·  geophoto-taipei-liberty-gate.webp
+Photograph by Balon Greyjoy · CC0 1.0
+https://commons.wikimedia.org/wiki/File:20190416_Liberty_Square_main_gate-2.jpg
+https://creativecommons.org/publicdomain/zero/1.0/
+
+西門紅樓  ·  geophoto-taipei-red-house.webp
+Photograph by Chainwit · CC BY 4.0
+https://commons.wikimedia.org/wiki/File:Bangkah_Taipei_-_Red_House_Theater_-_facade_(2025)_-_img_07.jpg
+https://creativecommons.org/licenses/by/4.0/
+Architect: 近藤十郎 (Kondō Jūrō)
+
+台北車站  ·  geophoto-taipei-main-station.webp
+Photograph by S5A-0043 · CC BY 4.0
+https://commons.wikimedia.org/wiki/File:(TWN-Taipei_City)_Taipei_Main_Station_2026-11-30.jpg
+https://creativecommons.org/licenses/by/4.0/
+
+臺北府城北門（承恩門）  ·  geophoto-taipei-north-gate.webp
+Photograph by Daniel P. C. Shen · CC BY-SA 4.0
+https://commons.wikimedia.org/wiki/File:%E8%87%BA%E5%8C%97%E5%BA%9C%E5%9F%8E%E5%8C%97%E9%96%8001.jpg
+https://creativecommons.org/licenses/by-sa/4.0/
+
+迪化街大稻埕旅遊服務中心  ·  geophoto-taipei-dihua.webp
+Photograph by Supanut Arunoprayote · CC BY 4.0
+https://commons.wikimedia.org/wiki/File:Buildings_along_Dihua_Street_07.23_(6).jpg
+https://creativecommons.org/licenses/by/4.0/
+
+尖沙咀鐘樓  ·  geophoto-hk-clock-tower.webp
+Photograph by Warko · CC BY-SA 3.0
+https://commons.wikimedia.org/wiki/File:Former_Kowloon-Canton_Railway_Clock_Tower_2013-08.JPG
+https://creativecommons.org/licenses/by-sa/3.0/
+
+尖沙咀鐘樓與水池  ·  geophoto-hk-clock-detail.webp
+Photograph by Mk2010 · CC BY-SA 4.0
+https://commons.wikimedia.org/wiki/File:Former_Kowloon-Canton_Railway_Clock_Tower,_Tsim_Sha_Tsui_(Hong_Kong).jpg
+https://creativecommons.org/licenses/by-sa/4.0/
+
+中銀大廈  ·  geophoto-hk-boc.webp
+Photograph by WiNG · CC BY-SA 4.0
+https://commons.wikimedia.org/wiki/File:HK_Bank_of_China_Tower_2008_(2).jpg
+https://creativecommons.org/licenses/by-sa/4.0/
+Architect: 貝聿銘 (I. M. Pei)
+
+中環天星碼頭  ·  geophoto-hk-pier.webp
+Photograph by HK Arun · CC BY-SA 3.0
+https://commons.wikimedia.org/wiki/File:Star_Ferry_Pier,_Central.JPG
+https://creativecommons.org/licenses/by-sa/3.0/
+
+中環碼頭海濱  ·  geophoto-hk-pier-view.webp
+Photograph by WiNG · CC BY 3.0
+https://commons.wikimedia.org/wiki/File:HK_Central_Pier_View.jpg
+https://creativecommons.org/licenses/by/3.0/
+
+尖沙咀海濱  ·  geophoto-hk-waterfront.webp
+Photograph by Alan · CC BY-SA 3.0
+https://commons.wikimedia.org/wiki/File:Tsim_Sha_Tsui_Waterfront.jpg
+https://creativecommons.org/licenses/by-sa/3.0/
+
+匯豐總行大廈  ·  geophoto-hk-hsbc.webp
+Photograph by WiNG (Wpcpey) · CC BY 3.0
+https://commons.wikimedia.org/wiki/File:HK_HSBC_Main_Building_2008.jpg
+https://creativecommons.org/licenses/by/3.0/
+Architect: Foster + Partners
+
+香港文化中心  ·  geophoto-hk-culture-centre.webp
+Photograph by Wing1990hk · CC BY 3.0
+https://commons.wikimedia.org/wiki/File:Hong_Kong_Cultural_Centre_201408.jpg
+https://creativecommons.org/licenses/by/3.0/
+
+灣仔藍屋  ·  geophoto-hk-blue-house.webp
+Photograph by Prosperity Horizons · CC BY-SA 4.0
+https://commons.wikimedia.org/wiki/File:Blue_House,_Hong_Kong.jpg
+https://creativecommons.org/licenses/by-sa/4.0/
+
+大館警察總部大樓  ·  geophoto-hk-tai-kwun.webp
+Photograph by Wpcpey · CC BY-SA 4.0
+https://commons.wikimedia.org/wiki/File:Tai_Kwun_Police_Headquarters_Block_201806.jpg
+https://creativecommons.org/licenses/by-sa/4.0/
+
+上環西港城  ·  geophoto-hk-western-market.webp
+Photograph by WiNG · CC BY-SA 3.0
+https://commons.wikimedia.org/wiki/File:Western_Market_Overview_201008.jpg
+https://creativecommons.org/licenses/by-sa/3.0/

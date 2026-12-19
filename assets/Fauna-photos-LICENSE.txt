@@ -1,0 +1,36 @@
+WildTrail rainforest wildlife photographic textures
+
+fauna-hornbill-feather.webp
+Source: “Buceros rhinoceros -Philadelphia Zoo, Pennsylvania, USA -male-8a.jpg”
+Photographer: desmorider from USA
+License: CC BY 2.0, https://creativecommons.org/licenses/by/2.0/
+Source page: https://commons.wikimedia.org/wiki/File:Buceros_rhinoceros_-Philadelphia_Zoo,_Pennsylvania,_USA_-male-8a.jpg
+Changes: feather-detail crop, resized at source, converted to WebP.
+
+fauna-otter-fur.webp
+Source: “Lutrogale perspicillata 291948677.jpg”
+Photographer: Nils
+License: CC BY 4.0, https://creativecommons.org/licenses/by/4.0/
+Source page: https://commons.wikimedia.org/wiki/File:Lutrogale_perspicillata_291948677.jpg
+Changes: fur-detail crop, lowered contrast, resized at source, converted to WebP.
+
+fauna-tapir-saddle.webp and fauna-tapir-hide.webp
+Source: “Tapirus indicus 114713925.jpg”
+Photographer: Jan Ebr
+License: CC BY 4.0, https://creativecommons.org/licenses/by/4.0/
+Source page: https://commons.wikimedia.org/wiki/File:Tapirus_indicus_114713925.jpg
+Changes: coat-detail crops, resized at source, converted to WebP.
+
+fauna-birdwing.webp
+Source: “Troides helena2.jpg”
+Photographer: ZiemowitJ
+License: CC BY 4.0, https://creativecommons.org/licenses/by/4.0/
+Source page: https://commons.wikimedia.org/wiki/File:Troides_helena2.jpg
+Changes: right wing crop mirrored onto the left mesh, resized at source, converted to WebP.
+
+fauna-macaque-fur.webp
+Source: “A young Crab-eating Macaque grooming an adult in Monkey Forest Park.JPG”
+Photographer: Lepidlizard
+License: Public domain
+Source page: https://commons.wikimedia.org/wiki/File:A_young_Crab-eating_Macaque_grooming_an_adult_in_Monkey_Forest_Park.JPG
+Changes: adult fur-detail crop, lowered contrast, resized at source, converted to WebP.

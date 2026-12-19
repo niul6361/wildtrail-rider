@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#121912"><meta name="description" content="野猪骑手的热带河谷。驾驶越野摩托，探索有河流、村落和林间小路的 3D 雨林。">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="野境骑行">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="assets/trail-icon-192.png">
+<title>Jungle Rider · 野境骑行</title>
+<link rel="preload" as="image" href="assets/forest-trail.webp" fetchpriority="high">
+<link rel="preload" as="font" href="assets/display.ttf" type="font/ttf" crossorigin>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect rx='14' width='64' height='64' fill='%23cbf344'/%3E%3Cpath d='M5 44L24 15l11 17 6-10 16 22H42L25 23 13 44zm17 0 8-12 8 12z' fill='%23151e11'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="style.css">
+</head>
+<body data-mode="home">
+<svg aria-hidden="true" style="position:absolute;width:0;height:0;overflow:hidden" xmlns="http://www.w3.org/2000/svg"><defs>
+<symbol id="mount" viewBox="0 0 54 38"><path fill="currentColor" stroke="none" d="M0 32 20.8 1l12.3 18.1 6-9.1L54 32H42.5L30 13.7l-3.1 4.7L36.1 32H25.3l-5.1-7.8-5 7.8H7.5L20.8 12l-2.1-3.1L3.1 32z"/></symbol>
+<symbol id="volume" viewBox="0 0 24 24"><path d="m11 5-5 4H3v6h3l5 4zM15 8a6 6 0 0 1 0 8m3-11a10 10 0 0 1 0 14"/></symbol>
+<symbol id="mute" viewBox="0 0 24 24"><path d="m11 5-5 4H3v6h3l5 4zM16 9l5 6m0-6-5 6"/></symbol>
+<symbol id="expand" viewBox="0 0 24 24"><path d="M8 3H3v5m13-5h5v5M3 16v5h5m13-5v5h-5"/></symbol>
+<symbol id="icon-pause" viewBox="0 0 24 24"><path d="M8 5v14m8-14v14" stroke-width="4"/></symbol>
+<symbol id="gamepad" viewBox="0 0 24 24"><path d="M7 7h10c3 0 4 2 4.7 6.8.7 4.2-1 6-3.2 4.5L15.4 16H8.6l-3.1 2.3C3.3 19.8 1.6 18 2.3 13.8 3 9 4 7 7 7Z"/><path d="M7.5 10v4m-2-2h4m6.4 0h.1m2-2h.1" stroke-width="2.1"/></symbol>
+<symbol id="play" viewBox="0 0 24 24"><path d="m7 4 13 8-13 8z" fill="currentColor" stroke="none"/></symbol>
+<symbol id="map" viewBox="0 0 24 24"><path d="m2 5 6-2 8 3 6-2v15l-6 2-8-3-6 2zM8 3v15m8-12v15"/></symbol>
+<symbol id="enlarge" viewBox="0 0 24 24"><path d="M15 3h6v6m-6 0 6-6M9 21H3v-6m6 0-6 6"/></symbol>
+<symbol id="pin" viewBox="0 0 24 24"><path d="M20 10c0 5-8 12-8 12S4 15 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="2.3"/></symbol>
+<symbol id="sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 1v3m0 16v3M1 12h3m16 0h3M4.2 4.2l2.1 2.1m11.4 11.4 2.1 2.1m0-15.6-2.1 2.1M6.3 17.7l-2.1 2.1"/></symbol>
+<symbol id="layers" viewBox="0 0 24 24"><path d="m2 8 10-5 10 5-10 5zM2 12l10 5 10-5M2 16l10 5 10-5"/></symbol>
+<symbol id="icon-close" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></symbol>
+<symbol id="icon-camera" viewBox="0 0 24 24"><path d="M3 7h4l1.5-3h7L17 7h4v13H3z"/><circle cx="12" cy="13" r="3.5"/></symbol>
+<symbol id="keyboard" viewBox="0 0 24 24"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="M5.5 9h.5m3.5 0h.5m3.5 0h.5m3.5 0h.5M6 12h.5m3.5 0h.5m3.5 0h.5m3.5 0h.5M8 15h8"/></symbol>
+<symbol id="left" viewBox="0 0 24 24"><path d="m14.5 4-8 8 8 8"/></symbol>
+<symbol id="right" viewBox="0 0 24 24"><path d="m9.5 4 8 8-8 8"/></symbol>
+<symbol id="gas" viewBox="0 0 24 24"><path d="M8 2h8l2 14-3 6H8L6 16zM10 6v7m3-7 .8 7"/></symbol>
+<symbol id="brake" viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="12" rx="3"/><path d="m7 9 2 6m2-6 2 6m2-6 2 6"/></symbol>
+<symbol id="bike" viewBox="0 0 24 24"><circle cx="5" cy="17" r="3.4"/><circle cx="19" cy="17" r="3.4"/><path d="m5 17 5-7h4l5 7m-7 0H5m11-4 2-8h-4m-6 4H5"/></symbol>
+<symbol id="paw" viewBox="0 0 24 24"><path d="M12 10c-2.4 0-3.2 2.6-5.3 4.3-1.7 1.5-1.6 4.4.4 5.3 1.5.7 3.4-.4 4.9-.4s3.4 1.1 4.9.4c2-.9 2.1-3.8.4-5.3C15.2 12.6 14.4 10 12 10Z"/><ellipse cx="8.8" cy="6.2" rx="1.7" ry="2.5"/><ellipse cx="15.2" cy="6.2" rx="1.7" ry="2.5"/><ellipse cx="3.9" cy="10" rx="1.55" ry="2.2"/><ellipse cx="20.1" cy="10" rx="1.55" ry="2.2"/></symbol>
+<symbol id="flight" viewBox="0 0 24 24"><path d="m21 3-6.2 18-3.5-8.3L3 9.2 21 3Zm0 0-9.7 9.7"/></symbol>
+<symbol id="up" viewBox="0 0 24 24"><path d="m4 14 8-7 8 7"/></symbol>
+<symbol id="down" viewBox="0 0 24 24"><path d="m4 10 8 7 8-7"/></symbol>
+<symbol id="fast" viewBox="0 0 24 24"><path d="m12 3-7 11h6l-1 7 9-11h-6l1-7z"/></symbol>
+<symbol id="music-note" viewBox="0 0 24 24"><path d="M9 18V6l12-2v12M9 10l12-2"/><ellipse cx="6" cy="18.5" rx="3" ry="2.5"/><ellipse cx="18" cy="16.5" rx="3" ry="2.5"/></symbol>
+<symbol id="download-icon" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 17v4h16v-4"/></symbol>
+</defs></svg>
+<div id="app">
+<div class="keyart" aria-hidden="true"></div><canvas id="scene" aria-label="热带雨林实时三维场景"></canvas><div class="shade" aria-hidden="true"></div>
+<header>
+<div class="brand"><svg viewBox="0 0 54 38" aria-hidden="true"><use href="#mount"/></svg><span>WILDTRAIL</span></div>
+<div class="header-divider"></div><span class="brand-sub">越野探索模拟器</span>
+<div class="head-tools">
+<button id="music" class="tool" aria-label="背景音乐" title="背景音乐" aria-controls="music-panel" aria-expanded="false"><svg><use href="#music-note"/></svg><span>背景音乐</span></button>
+<button id="audio" class="tool" aria-label="开启环境音" aria-pressed="false"><svg><use id="sound-icon" href="#mute"/></svg><span>环境音</span></button>
+<button id="full" class="tool square" aria-label="进入全屏" title="全屏"><svg><use href="#expand"/></svg></button>
+<button id="pause" class="tool square ride-only" aria-label="暂停与设置" title="暂停与设置"><svg><use href="#icon-pause"/></svg></button>
+</div>
+</header>
+<main class="intro" aria-labelledby="title">
+<div class="eyebrow"><span class="dash"></span>开放世界 <i></i> 3D 骑行体验</div>
+<h1 id="title"><span>JUNGLE</span><span>RIDER<span class="speedmark" aria-hidden="true"><i></i><i></i><i></i></span></span></h1>
+<h2 id="scene-title">雨林河谷</h2>
+<p id="scene-description">化身野猪骑手，沿河岸小径探索热带雨林。</p>
+<div class="scene-pick" aria-label="选择地图"><button data-scene="rainforest" aria-pressed="true">雨林河谷</button><button data-scene="city" aria-pressed="false">台北市中心</button><button data-scene="hongkong" aria-pressed="false">香港维港</button></div>
+<div class="actions"><button class="primary" id="start"><svg><use href="#play"/></svg><strong>开始骑行</strong><kbd>ENTER</kbd></button><button class="quiet" id="start-demo"><svg><use href="#icon-camera"/></svg>航拍演示</button><button class="quiet" id="help"><svg><use href="#gamepad"/></svg>操作指南</button></div>
+</main>
+<nav class="mode-bar ride-only" aria-label="探索方式">
+  <button id="mode-toggle" class="mode-toggle" aria-expanded="false" aria-controls="mode-options" aria-label="切换探索方式"><span id="mode-current">载具骑行</span><svg aria-hidden="true"><use href="#down"/></svg></button>
+  <div class="mode-options" id="mode-options">
+  <button data-mode-select="bike" aria-pressed="true" title="载具骑行 (1)"><svg><use href="#bike"/></svg><span>载具骑行</span></button>
+  <button data-mode-select="boar" aria-pressed="false" title="野猪步行 (2)"><svg><use href="#paw"/></svg><span>野猪步行</span></button>
+  <button data-mode-select="free" aria-pressed="false" title="自由飞行 (3)"><svg><use href="#flight"/></svg><span>自由飞行</span></button>
+  <button data-mode-select="overview" aria-pressed="false" title="上帝视角 (4)"><svg><use href="#layers"/></svg><span>上帝视角</span></button>
+  <button data-mode-select="boat" aria-pressed="false" title="摩托艇 (5)"><span>摩托艇</span></button>
+  <button data-mode-select="swim" aria-pressed="false" title="游泳 (6)"><span>游泳</span></button>
+  </div>
+</nav>
+<div class="ride-status ride-only"><span class="ride-eyebrow"><i></i><span id="mode-label">摩托骑行</span></span><div class="speed" id="speed-row"><strong id="speed">0</strong><small id="speed-unit">KM/H</small></div><span class="odometer" id="distance">0.00 KM</span><button id="speed-limit" class="tool" aria-label="调整载具最高时速"><svg><use href="#fast"/></svg><span>极速 <b id="max-display">300</b> km/h</span></button></div>
+<div class="ride-camera ride-only"><button class="tool" id="camera"><svg><use href="#icon-camera"/></svg><span id="cam-label">跟随视角</span></button><button class="tool" id="auto-forward" aria-pressed="false" title="自动前进 (R)"><svg><use href="#gas"/></svg><span>自动前进</span></button><button class="tool" id="teleport" aria-pressed="false" title="点选传送 (T)" hidden><svg><use href="#pin"/></svg><span>传送</span></button></div>
+<button id="map-btn" class="mini-map" title="查看区域地图" aria-label="打开区域地图"><span class="map-top"><span><svg><use href="#map"/></svg>区域地图</span><svg class="map-expand"><use href="#enlarge"/></svg></span><canvas id="mini" aria-hidden="true"></canvas><span class="map-caption"><b></b><span id="location">河谷营地</span><span class="map-code">MINIMAP</span></span></button>
+<div class="touch-controls ride-only">
+  <div class="touch-pair direction-buttons"><button data-drive="left" aria-label="向左转"><svg><use href="#left"/></svg></button><button data-drive="right" aria-label="向右转"><svg><use href="#right"/></svg></button></div>
+  <div id="joystick" class="joystick" role="group" aria-label="虚拟摇杆，上下移动，左右转向"><span class="stick-guide"></span><span class="stick-knob"></span></div>
+  <div class="touch-extra"><button data-drive="lower" aria-label="下降"><svg><use href="#down"/></svg></button><button data-drive="rise" aria-label="上升"><svg><use href="#up"/></svg></button><button data-drive="sprint" aria-label="奔跑"><svg><use href="#fast"/></svg></button></div>
+  <div class="touch-pair drive-buttons"><button data-drive="back" aria-label="减速或倒车"><svg><use id="touch-back" href="#brake"/></svg></button><button data-drive="forward" class="throttle" aria-label="加速"><svg><use id="touch-forward" href="#gas"/></svg></button></div>
+  <div class="stick-brake"><button data-drive="brake" aria-label="刹车"><svg><use href="#brake"/></svg></button></div>
+</div>
+<aside id="imagery-credit" aria-label="航拍影像来源" hidden><img alt="香港地政总署" hidden><span></span></aside>
+<div id="demo-fade" aria-hidden="true" hidden></div>
+<section class="demo-controls" id="demo-controls" aria-label="航拍演示" hidden>
+  <div><strong>航拍演示</strong><span id="demo-route"></span></div>
+  <label class="demo-speed-label">km/h <input id="demo-speed" aria-label="演示骑行时速" type="number" min="1" step="any" required inputmode="decimal"></label>
+  <button class="tool" id="demo-pause">暂停</button>
+  <button class="tool" id="demo-exit">退出演示</button>
+</section>
+<aside class="music-panel" id="music-panel" aria-label="背景音乐" hidden>
+  <div class="music-header"><div><strong>背景音乐</strong><span id="music-artist">罗大佑 · 蒋志光</span></div><div class="music-buttons"><button id="music-stop" class="tool" aria-label="停止背景音乐" hidden>停止</button><button id="music-close" class="tool square" aria-label="收起背景音乐面板并继续播放" title="收起设置，继续播放"><svg><use href="#down"/></svg></button></div></div>
+  <label class="track-picker" for="track-select">选择歌曲<select id="track-select"><option value="queen">皇后大道东</option><option value="car">飞车</option><option value="train">火车</option><option value="sailor">水手</option></select></label>
+  <label class="track-loop"><input id="track-loop" type="checkbox" checked> 单曲循环</label>
+  <div class="music-actions"><button id="music-stream" class="music-link">播放歌曲</button><button id="music-import" class="music-link">导入本地音频</button><input id="music-file" type="file" accept="audio/*,.mp3,.m4a,.wav,.ogg,.flac" hidden></div>
+  <audio id="music-local" controls preload="none" hidden></audio>
+  <p id="music-status" role="status" hidden></p>
+</aside>
+<audio id="ambient" src="assets/forest-ambience.mp3" preload="none" loop></audio>
+<footer><div class="foot-left"><span><svg><use href="#pin"/></svg><span id="footer-scene">热带河谷</span></span><i></i><span><svg><use href="#layers"/></svg><b>开放探索</b></span><i></i><span><svg><use href="#sun"/></svg><span id="footer-light">晴间晨光</span></span></div><div class="foot-right"><span class="signal"><b></b><b></b><b></b></span><span id="render-label">WEBGL 3D</span></div></footer>
+<div id="loading" hidden><div class="load-mark"><svg viewBox="0 0 54 38"><use href="#mount"/></svg><strong>正在进入河谷</strong><span id="load-text">载入三维场景…</span><div class="load-line"></div></div></div>
+<dialog id="dialog"><div class="modal-content"><div class="modal-heading"><div><span id="modal-en"></span><h2 id="modal-title"></h2></div><button id="close" class="tool square" aria-label="关闭"><svg><use href="#icon-close"/></svg></button></div><div id="modal-body"></div></div></dialog>
+<div class="notice" id="notice" role="status" aria-live="polite"></div>
+</div>
+<script src="trail.js"></script><script src="assets/aerial/catalog.js" defer></script><script src="aerial.js" defer></script><script src="city.js" defer></script><script src="map.js" defer></script><script src="demo.js" defer></script><script src="effects.js" defer></script><script src="app.js" defer></script>
+</body></html>

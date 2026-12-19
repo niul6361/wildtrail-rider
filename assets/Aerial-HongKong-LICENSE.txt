@@ -1,0 +1,32 @@
+# Hong Kong aerial basemap
+
+Aerial Photograph from Lands Department / 航空照片由地政總署提供
+
+Copyright belongs to the Government of the Hong Kong Special Administrative
+Region, Lands Department. Data source: Lands Department Imagery Map API,
+published through Hong Kong’s Common Spatial Data Infrastructure (CSDI)
+Portal. Show the Lands Department logo and aerial-photograph attribution on
+the map face. The logo is supplied by the Lands Department's official API
+sample at https://api.hkmapservice.gov.hk/mapapi/landsdlogo.jpg.
+
+- Imagery Map API and attribution requirements:
+  https://portal.csdi.gov.hk/csdi-webpage/apidoc/ImageryMapAPI
+- CSDI Portal Terms of Use:
+  https://portal.csdi.gov.hk/csdi-webpage/doc/TNC
+- Lands Department copyright and disclaimer:
+  https://api.portal.hkmapservice.gov.hk/disclaimer
+
+Regional imagery was acquired from the official WGS84 XYZ service, mosaicked,
+reprojected to EPSG:4326, and cropped to the game's coordinate bounds. No
+additional map labels are part of this imagery. The full 7 km by 7 km
+basemap uses imagery acquired at zoom 16, approximately 2.21 metres per pixel
+near Victoria Harbour. The detailed harbour imagery uses zoom 17,
+approximately 1.10 metres per pixel across the central harbour and parts of
+Central and Kowloon. The aerial demonstration corridor along Lung Wo Road
+uses imagery acquired at zoom 18, approximately 0.55 metres per pixel.
+Individual photograph dates are
+not specified by the service.
+
+The Government provides the data on an as-is basis and gives no warranty about
+the accuracy, completeness, or fitness for any given use. See the official
+disclaimer for the full notice.

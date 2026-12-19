@@ -1,0 +1,43 @@
+Wildtrail urban map data
+
+OpenStreetMap data © OpenStreetMap contributors. The derived geometry database
+in geo-taipei.js and geo-hongkong.js is distributed under the Open Data Commons
+Open Database License (ODbL) 1.0.
+https://www.openstreetmap.org/copyright
+https://opendatacommons.org/licenses/odbl/1-0/
+
+Data sources:
+Taipei: Geofabrik’s Taiwan OpenStreetMap regional extract
+https://download.geofabrik.de/asia/taiwan.html
+https://download.geofabrik.de/asia/taiwan/taiwan-261212.osm.pbf
+Hong Kong: OpenStreetMap France regional extract
+https://download.openstreetmap.fr/extracts/asia/china/hong_kong-latest.osm.pbf
+
+Each map covers 7 km × 7 km. Building footprints, mapped levels and heights,
+roads, coastlines, water, parks and rail come from OpenStreetMap. When a height
+is available from OpenStreetMap it is stored verbatim at decimeter precision.
+Heights with mapped floor counts are estimated from those counts. Other building
+heights are estimated according to the mapped feature class or footprint size.
+Road width uses mapped widths or lanes where available, otherwise a typical
+width by road class. Data fields marking these estimates are in the city assets.
+
+Ground elevation uses Mapzen Terrain Tiles from the AWS Open Data Registry,
+served in Terrarium format, sampled over the mapped region at 25 m intervals.
+The terrain mosaic incorporates public elevation data from sources documented
+by Tilezen.
+https://registry.opendata.aws/terrain-tiles/
+https://github.com/tilezen/joerd/blob/master/docs/attribution.md
+
+Global GMTED2010 and SRTM terrain data courtesy of the United States Geological Survey.
+Global ETOPO1 terrain data from the U.S. National Oceanic and Atmospheric Administration.
+
+Published Bank of China Tower height:
+315 m roof and 367.4 m architectural top.
+https://www.skyscrapercenter.com/building/bank-of-china-tower/287
+https://en.wikipedia.org/wiki/Bank_of_China_Tower_(Hong_Kong)
+
+Explicit building-part geometry for Taipei 101, Chiang Kai-shek Memorial Hall
+and the Bank of China Tower comes from the OpenStreetMap map API. Those part
+polygons and roof attributes are distributed under ODbL 1.0 with the rest of
+the city database.
+https://wiki.openstreetmap.org/wiki/Simple_3D_Buildings

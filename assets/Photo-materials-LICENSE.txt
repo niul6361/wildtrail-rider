@@ -1,0 +1,29 @@
+CC0 material scans from Poly Haven (https://polyhaven.com/license)
+Concrete Wall 003, Painted Concrete, Concrete Tiles, Asphalt Track, Metal Plate,
+and Leather White. Converted to WebP, and neutralized where used as tintable textures.
+https://polyhaven.com/a/concrete_wall_003
+https://polyhaven.com/a/painted_concrete
+https://polyhaven.com/a/concrete_tiles
+https://polyhaven.com/a/asphalt_track
+https://polyhaven.com/a/metal_plate
+https://polyhaven.com/a/leather_white
+
+photo-taipei-facade.webp
+Historic Facade on Dihua Street – Taipei – Taiwan by Adam Jones, CC BY-SA 2.0.
+Perspective rectification, crop, contrast adjustment and WebP conversion.
+The modified image is also licensed CC BY-SA 2.0.
+https://commons.wikimedia.org/wiki/File:Historic_Facade_on_Dihua_Street_-_Taipei_-_Taiwan_(46957556705).jpg
+https://creativecommons.org/licenses/by-sa/2.0/
+
+photo-hongkong-facade.webp
+HK KTD Kwun Tong Yuet Wah Street residential building facade January 2026 N13P 224
+by MAISONWM 6628 LSINGAOR, CC0 1.0. Perspective rectification, crop, contrast adjustment and WebP conversion.
+https://commons.wikimedia.org/wiki/File:HK_KTD_Kwun_Tong_Yuet_Wah_Street_residential_building_facade_January_2026_N13P_224.jpg
+https://creativecommons.org/publicdomain/zero/1.0/
+
+Vehicle body and component geometry is original, informed by real motorcycle
+and scooter side-view photographs, including Ducati Scrambler 2026, Honda
+CBR400R at Yangzhahuandao, and Gogoro S2:
+https://commons.wikimedia.org/wiki/File:Ducati_Scrambler_2026.jpg
+https://commons.wikimedia.org/wiki/File:Honda_CBR400R_at_Yangzhahuandao_20240404162706.jpg
+https://commons.wikimedia.org/wiki/File:Gogoro_S2_全車側身.jpg

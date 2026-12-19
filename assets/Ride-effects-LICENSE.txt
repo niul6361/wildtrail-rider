@@ -1,0 +1,9 @@
+Wild boars | Félix Blume | field recording | CC0 1.0 Universal
+https://freesound.org/s/612995/
+https://creativecommons.org/publicdomain/zero/1.0/
+
+Recorded at Canaveral National Seashore, Florida, December 2021.
+The game includes an excerpt from the published preview, downmixed to mono,
+band-limited, attenuated and faded for playback as the player's boar call.
+
+The engine audio is synthesized for the game with the Web Audio API.

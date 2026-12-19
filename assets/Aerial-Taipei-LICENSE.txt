@@ -1,0 +1,16 @@
+Taipei aerial photographs | 臺北市古亭、水源里及客家文化主題公園
+
+The local aerial layer combines three OpenAerialMap surveys under Creative
+Commons Attribution 4.0 International
+https://creativecommons.org/licenses/by/4.0/
+
+- 臺北市客家文化主題公園 (OpenDroneMap), © Nutsfactory, 2018-01-14
+  https://api.openaerialmap.org/meta/5a6086d25a9ef7cb5d020cc2
+- 台北市中正區水源里 (OpenDroneMap), © Nutsfactory, 2018-01-14
+  https://api.openaerialmap.org/meta/5a60861b5a9ef7cb5d020aee
+- 台北市古亭河濱公園花園 (Pix4D), © Basecamp, 2017-12-10
+  https://api.openaerialmap.org/meta/5a2d5286bac48e5b1c652151
+
+Native source spacing is approximately 1.5–5 cm. The images were
+reprojected, resampled, composited, cropped and compressed for the game.
+Areas outside these surveys retain the Copernicus Sentinel base map.

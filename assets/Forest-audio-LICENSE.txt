@@ -1,0 +1,4 @@
+Rainforest ambience derived from "rainforest mata atlantica.wav" by Fenodyrie.
+Source: https://freesound.org/people/Fenodyrie/sounds/673163/
+License: CC0 1.0 Universal (https://creativecommons.org/publicdomain/zero/1.0/)
+Changes: excerpt, equalization, volume normalization, and short fades for looping.

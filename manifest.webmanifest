@@ -1,0 +1,15 @@
+{
+  "name": "野境骑行 · 雨林河谷",
+  "short_name": "野境骑行",
+  "id": "./",
+  "start_url": "./",
+  "scope": "./",
+  "display": "fullscreen",
+  "orientation": "landscape",
+  "theme_color": "#121912",
+  "background_color": "#121912",
+  "icons": [
+    { "src": "assets/trail-icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "assets/trail-icon-512.png", "sizes": "512x512", "type": "image/png" }
+  ]
+}
